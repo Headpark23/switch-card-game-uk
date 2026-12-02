@@ -80,13 +80,21 @@ export async function createShare(snapshot: NightSnapshot): Promise<SharedNightK
 }
 export async function pushShare(keys: SharedNightKeys, snapshot: NightSnapshot, result?: SwitchNightRecord): Promise<void> {
   const response = await fetch(`/api/night?code=${keys.code}`, { method: "PUT", headers: { "content-type": "application/json", "x-night-token": keys.token }, body: JSON.stringify(result ? { snapshot, result } : { snapshot }) });
-  if (!response.ok) throw new Error("The shared night could not be updated.");
+  if (!response.ok) {
+    const error = new Error("The shared night could not be updated.") as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
 }
 export interface JoinedPlayer { readonly name: string; readonly at: number }
 export async function fetchShare(code: string): Promise<{ snapshot: NightSnapshot; results: SwitchNightRecord[]; joined: JoinedPlayer[]; updatedAt: number }> {
   const response = await fetch(`/api/night?code=${encodeURIComponent(code.trim().toUpperCase())}`, { cache: "no-store" });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok || !body.snapshot) throw new Error(body.error || "Could not load that night.");
+  if (!response.ok || !body.snapshot) {
+    const error = new Error(body.error || "Could not load that night.") as Error & { status?: number };
+    error.status = response.status;
+    throw error;
+  }
   return { snapshot: body.snapshot, results: Array.isArray(body.results) ? body.results : [], joined: Array.isArray(body.joined) ? body.joined : [], updatedAt: body.updatedAt };
 }
 /** Friend side: tells the host "I am Martin", so the host can see the invitation worked. Safe to repeat. */
@@ -113,7 +121,13 @@ export function rememberInvite(code: string, name: string): void {
 
 /* ── Host: saved nights wait here until they have reached the shared code, so a dropped signal never loses a result. ── */
 const OUTBOX = "switchShareOutbox";
-interface Pending { readonly keys: SharedNightKeys; readonly snapshot: NightSnapshot; readonly result: SwitchNightRecord }
+interface Pending {
+  readonly keys: SharedNightKeys;
+  readonly snapshot: NightSnapshot;
+  readonly result: SwitchNightRecord;
+  readonly attempts?: number;
+  readonly nextRetryAt?: number;
+}
 function readOutbox(): Pending[] {
   try { const raw = JSON.parse(localStorage.getItem(OUTBOX) || "[]"); return Array.isArray(raw) ? raw.filter((item) => item?.keys?.code && item?.keys?.token && item?.result?.id && item?.snapshot) : []; } catch { return []; }
 }
@@ -122,7 +136,22 @@ function writeOutbox(items: readonly Pending[]) {
 }
 let flushing = false;
 const SETTLE_MS = 2500;
+const MAX_ATTEMPTS = 5;
+const RETRY_DELAYS_MS = [15_000, 30_000, 60_000, 120_000];
+const UNAVAILABLE_DELAY_MS = 10 * 60_000;
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+function recordFailedAttempt(item: Pending, reason?: unknown): void {
+  const attempts = (item.attempts ?? 0) + 1;
+  const same = (entry: Pending) => entry.result.id === item.result.id;
+  if (attempts >= MAX_ATTEMPTS) {
+    writeOutbox(readOutbox().filter((entry) => !same(entry)));
+    return;
+  }
+  const status = typeof reason === "object" && reason !== null && "status" in reason ? (reason as { status?: unknown }).status : undefined;
+  const unavailable = status === 429 || (typeof status === "number" && status >= 500 && status < 600);
+  const delay = unavailable ? UNAVAILABLE_DELAY_MS : RETRY_DELAYS_MS[Math.min(attempts - 1, RETRY_DELAYS_MS.length - 1)];
+  writeOutbox(readOutbox().map((entry) => same(entry) ? { ...entry, attempts, nextRetryAt: Date.now() + delay } : entry));
+}
 /**
  * Sends every waiting result, then reads the code back to be sure it is really there. The server saves a night by
  * reading and rewriting it, so a scoreboard update landing at the same moment can wipe a result that "succeeded".
@@ -133,12 +162,19 @@ export async function flushSharedResults(): Promise<void> {
   flushing = true;
   try {
     for (const item of readOutbox()) {
+      if ((item.nextRetryAt ?? 0) > Date.now()) continue;
       try {
         await pushShare(item.keys, item.snapshot, item.result);
         await wait(SETTLE_MS);
         const stored = await fetchShare(item.keys.code);
-        if (!stored.results.some((entry) => entry.id === item.result.id)) continue;
-      } catch { continue; }
+        if (!stored.results.some((entry) => entry.id === item.result.id)) {
+          recordFailedAttempt(item);
+          continue;
+        }
+      } catch (reason) {
+        recordFailedAttempt(item, reason);
+        continue;
+      }
       writeOutbox(readOutbox().filter((entry) => entry.result.id !== item.result.id));
     }
   } finally { flushing = false; }

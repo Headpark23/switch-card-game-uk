@@ -100,6 +100,8 @@ export async function handleNight(request, store, now = Date.now()) {
   const result = body.result === undefined || body.result === null ? null : cleanResult(body.result);
   if (body.result && !result) return json({ error: "That result could not be read." }, 400);
   const results = result ? [result, ...(row.results ?? []).filter((entry) => entry.id !== result.id)].slice(0, MAX_RESULTS) : row.results ?? [];
+  // Nothing new from this phone: leave the stored night (and its expiry timestamp) alone.
+  if (JSON.stringify(snapshot) === JSON.stringify(row.snapshot) && JSON.stringify(results) === JSON.stringify(row.results ?? [])) return json({ code, updatedAt: row.updatedAt });
   await store.write(code, { ...row, snapshot, results, updatedAt: now });
   return json({ code, updatedAt: now });
 }
