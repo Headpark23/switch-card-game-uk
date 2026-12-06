@@ -154,10 +154,9 @@ export default function HomeHub(props: Props) {
 
       <button className="home-daily v2" onClick={() => props.onPower(power)}><Fan codes={power.cards.slice(0, 3)} /><span><strong>{power.name}</strong><em>{power.short} · today’s power card</em></span><ArrowRight size={15} /></button>
 
-      {/* A mini add-on, kept last and small: never a launch tile, never above Switch. */}
       <div className="home-bus-card" data-testid="home-bus">
         <MiniFan codes={['AS', 'KS', 'QS']} />
-        <span><strong>Also in the box: Stop the Bus</strong><em>Three cards, one suit, 31 is perfect.</em></span>
+        <span><strong>Also in the box: Stop the Bus <b className="bus-new-badge">New</b></strong><em>Three cards, one suit, 31 is perfect.</em></span>
         <span className="home-bus-actions"><button className="secondary" onClick={props.onBus}>Play</button><button className="text-link" onClick={props.onBusRules}>Rules</button></span>
       </div>
     </section>

@@ -69,11 +69,20 @@
   .switch-app .side-brand i { font-style: normal; font-size: 10px; letter-spacing: 1.6px; text-transform: uppercase; color: #bcd2c3; font-weight: 600; }
 
   .switch-app .bottom-tabs.v2 button:not(.side-brand) {
-    grid-template-columns: 34px 1fr; justify-items: start; align-items: center; gap: 12px;
+    grid-template-columns: 34px 1fr auto; justify-items: start; align-items: center; gap: 12px;
     min-height: 54px; padding: 9px 12px; text-align: left;
   }
   .switch-app .bottom-tabs.v2 .tab-card { grid-column: 1; grid-row: 1; }
   .switch-app .bottom-tabs.v2 .tab-label { grid-column: 2; font-size: 16px; font-weight: 600; letter-spacing: .1px; }
+  .switch-app .bottom-tabs.v2 .tab-label-short,
+  .switch-app .bottom-tabs.v2 .tab-new-dot { display: none; }
+  .switch-app .bottom-tabs.v2 .tab-label-full { display: inline; }
+  .switch-app .bottom-tabs.v2 .tab-new-pill {
+    display: inline-flex; align-items: center; grid-column: 3;
+    padding: 2px 7px; border-radius: 999px; background: #b1342b; color: #fffdf7;
+    border: 1px solid #f6dd9c; font-size: 10px; font-weight: 800; letter-spacing: .4px;
+    text-transform: uppercase; line-height: 1.2;
+  }
 
   .switch-app .side-more { display: grid; gap: 2px; margin-top: auto; padding-top: 18px; border-top: 1px solid #ffe9a83d; }
   .switch-app .side-more p { margin: 0 0 6px 12px; font-size: 10.5px; letter-spacing: 1.6px; text-transform: uppercase; font-weight: 600; color: #9fbfae; }
@@ -420,9 +429,10 @@ input, textarea { cursor: text !important; }
 }
 }
 
-/* ---------- Stop the Bus entry points: kept small on every layout ---------- */
+/* ---------- Stop the Bus dedicated tab & rules on desktop ---------- */
 @media (min-width: 1100px) {
   .device-screen-native .home-lower > .home-bus-card { grid-column: 1 / -1; max-width: 640px; }
+  .device-screen-native .bus-lobby,
   .device-screen-native .bus-rules { max-width: 760px; }
   .device-screen-native .bus-rules-steps p { font-size: 15px; }
   .device-screen-native .bus-rules-cards .playing-card { width: 52px; }

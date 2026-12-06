@@ -61,8 +61,10 @@
 @media(max-width:360px){.bus-showdown li{grid-template-columns:minmax(0,1fr) auto;}.bus-row-cards{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.bus-stopped{animation:none}}
 
-/* ── Stop the Bus entry points (Task 7). A mini add-on: always smaller and lower than anything Switch. ── */
-/* Home: one slim card at the foot of the lower section. */
+/* ── Stop the Bus tab & entry points ── */
+.bus-lobby{display:grid;gap:14px}
+.bus-new-badge{display:inline-flex;align-items:center;vertical-align:middle;margin-left:5px;padding:1.5px 6px;border-radius:999px;background:#b1342b;color:#fffdf7;font-size:9.5px;font-weight:800;letter-spacing:.35px;text-transform:uppercase;line-height:1.2}
+/* Home: slim card at the foot of the lower section pointing to the Stop the Bus tab. */
 .home-bus-card{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px dashed #cdbd93;border-radius:12px;background:#fbf6e9;color:var(--green)}
 .home-bus-card .mini-fan{width:44px;height:36px}
 .home-bus-card .mini-fan .playing-card{width:21px}

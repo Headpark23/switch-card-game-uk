@@ -56,6 +56,13 @@ test("every main destination opens from the sidebar and fits the window", async 
     await expect(nav.getByRole("button", { name: tab, exact: true })).toHaveAttribute("aria-current", "page");
     await noSideScroll(page);
   }
+  const busTab = nav.locator('[data-tab="Bus"]');
+  await expect(busTab.locator(".tab-new-pill")).toBeVisible();
+  await expect(busTab.locator(".tab-new-pill")).toHaveText("New");
+  await busTab.click();
+  await expect(busTab).toHaveAttribute("aria-current", "page");
+  await expect(page.getByTestId("bus-lobby")).toBeVisible();
+  await noSideScroll(page);
 });
 
 test("typing never raises the simulated keyboard on a laptop, and the navigation stays", async ({ page }) => {

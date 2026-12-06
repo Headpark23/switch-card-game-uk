@@ -378,11 +378,14 @@
 .switch-content.home .app-footer{margin-top:18px}
 @media (max-height:700px){.home-hub.v2{padding-top:44px}.home-hub.v2 h1{font-size:25px;margin-top:8px}.home-tiles.v2 .home-tile{min-height:66px}}
 
-/* ══ Switch 2.0: five-tab navigation, compact and even ══ */
+/* ══ Switch 2.0: six-tab navigation, compact and even (with New badge support) ══ */
 .switch-app .bottom-tabs.v2 button{flex:1 1 0}
 .switch-app .bottom-tabs.v2 .tab-card{width:26px;height:32px;transform:translateY(1px) rotate(0deg)}
 .switch-app .bottom-tabs.v2 .active .tab-card{transform:translateY(-3px) rotate(0deg)}
 .switch-app .bottom-tabs.v2 .tab-card svg{margin-top:6px}
-.switch-app .bottom-tabs.v2 .tab-label{font-size:11px;letter-spacing:.3px}
+.switch-app .bottom-tabs.v2 .tab-label{font-size:10.5px;letter-spacing:.2px;white-space:nowrap}
+.switch-app .bottom-tabs.v2 .tab-label-full,
+.switch-app .bottom-tabs.v2 .tab-new-pill{display:none}
+.switch-app .bottom-tabs.v2 .tab-new-dot{position:absolute;top:-6px;right:-11px;padding:1.5px 4.5px;border-radius:999px;background:#b1342b;color:#fffdf7;border:1px solid #f6dd9c;font-size:8px;font-weight:800;letter-spacing:.3px;line-height:1;text-transform:uppercase;box-shadow:0 2px 5px #0006;pointer-events:none}
 .switch-app .bottom-tabs.v2 button:active .tab-card{transform:translateY(-1px)}
 
