@@ -5,9 +5,9 @@ export interface BusSummary {
   readonly won: number;
   /** Games in which you called. */
   readonly calls: number;
-  /** Calls that held up: you called and nobody scored higher. */
+  /** Games where you called and won the game (a caller who tied and lost the play-off did not win the call). */
   readonly callsWon: number;
-  /** callsWon as a whole percentage of calls (0 when you never called). */
+  /** callsWon / calls as a 0-1 fraction (0 when you never called), like winRate in the computer summary. */
   readonly callWinRate: number;
   /** Mean score you called on, one decimal (0 when you never called). */
   readonly averageStop: number;
@@ -19,7 +19,7 @@ export interface BusSummary {
 
 export function summariseBusGames(games: readonly BusGame[]): BusSummary {
   const called = games.filter((game) => game.called);
-  const callsWon = called.filter((game) => !game.caughtOut).length;
+  const callsWon = called.filter((game) => game.won).length;
   const scores = called.map((game) => game.callScore).filter((score): score is number => typeof score === "number");
   const playoffGames = games.filter((game) => game.playoffs > 0);
   return {
@@ -27,7 +27,7 @@ export function summariseBusGames(games: readonly BusGame[]): BusSummary {
     won: games.filter((game) => game.won).length,
     calls: called.length,
     callsWon,
-    callWinRate: called.length ? Math.round((callsWon / called.length) * 100) : 0,
+    callWinRate: called.length ? callsWon / called.length : 0,
     averageStop: scores.length ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 10) / 10 : 0,
     perfect31s: games.filter((game) => game.held31).length,
     caughtOut: games.filter((game) => game.caughtOut).length,

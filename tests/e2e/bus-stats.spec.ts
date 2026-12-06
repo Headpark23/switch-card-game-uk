@@ -45,11 +45,12 @@ test.describe("Stop the Bus game log and stats", () => {
       game("a", { won: true, called: true, callScore: 25 }),
       game("b", { called: true, callScore: 22, caughtOut: true, playoffs: 2 }),
       game("c", { won: true, held31: true, playoffs: 1 }),
-      game("d", { called: true, callScore: 28, won: true, held31: true }),
+      game("d", { called: true, callScore: 28, held31: true }),
       game("e"),
     ]);
+    // d called, was not caught out, but lost the game (tied, then lost the play-off): it is not a won call.
     expect(summary).toEqual({
-      played: 5, won: 3, calls: 3, callsWon: 2, callWinRate: 67, averageStop: 25, perfect31s: 2, caughtOut: 1, playoffs: 2, playoffsWon: 1,
+      played: 5, won: 2, calls: 3, callsWon: 1, callWinRate: 1 / 3, averageStop: 25, perfect31s: 2, caughtOut: 1, playoffs: 2, playoffsWon: 1,
     });
   });
 
