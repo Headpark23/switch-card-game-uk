@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Measures the Stop the Bus computer levels head to head: Easy v Medium, Medium v Hard and Easy v Hard, at 2 and 4
-// players. At 4 players two seats play each level, alternating round the table. Dealers rotate game by game.
+// players. At 4 players two seats play each level, alternating round the table. Each
+// pair of games swaps the seats and keeps the dealer, so both levels deal equally often.
 // Usage: node scripts/bus-selfplay.mjs [games=600] [seed=12345]
 // The engine is TypeScript, so (like scripts/ai-selfplay.mjs) it is bundled with rolldown into a temporary file first.
 import { mkdtempSync, writeFileSync } from "node:fs";
@@ -63,7 +64,8 @@ function versus(a, b, seats) {
     const first = game % 2 === 0 ? a : b;
     const second = first === a ? b : a;
     const levels = Array.from({ length: seats }, (_, seat) => (seat % 2 === 0 ? first : second));
-    const winner = play(levels, game % seats);
+    // Rotate the dealer every two games, not every game, or it would always land on the same level's seat.
+    const winner = play(levels, Math.floor(game / 2) % seats);
     if (levels[winner] === b) wins += 1;
   }
   const rate = wins / games;
