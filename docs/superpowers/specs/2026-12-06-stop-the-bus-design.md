@@ -40,7 +40,7 @@ To be recorded as a new "Stop the Bus" section in `docs/RULES-RULINGS.md` and tr
 4. **Values:** Ace 11; King, Queen, Jack and 10 are 10; 2 to 9 are their face value.
 5. **Score:** only cards of one suit count; a hand scores its best single-suit total. A♥ K♥ 5♣ scores 21. Three of a kind means nothing. The best possible hand is 31.
 6. **A turn:** play goes round from the dealer's left. Take either the top face-up card or the top card of the deck, then throw any one card face up, so you hold 3. You may throw back the very card you just took. Nobody may look below the top card of either pile.
-7. **Calling "Stop the bus":** after drawing and throwing on your turn, you may call if your hand scores **21 or more**. Nobody may call until every player has had at least one turn. Holding 31 does not win on its own; you must still call.
+7. **Calling "Stop the bus":** after drawing and throwing on your turn, you may call if your hand scores **21 or more**. Nobody may call until every player has had at least one turn; the dealer putting down the starter counts as the dealer's turn (owner decision, 6 Dec 2026). Holding 31 does not win on its own; you must still call.
 8. **After a call:** every other player gets exactly one more turn (draw and throw). The caller does not. Then all hands are shown.
 9. **Winner:** the highest score wins. A caller who is beaten simply loses; there is no extra penalty.
 10. **Ties:** there are no draws. If two or more players tie for the top score, only those tied play another hand as a play-off; everyone else is out of that game. Play-offs repeat until one player wins, and only the play-off winner wins the game. The deal moves one seat to the left for each play-off hand. *(Owner decision, 6 Dec 2026; applies with 2 players too.)*

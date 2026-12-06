@@ -32,9 +32,9 @@
 
 ---
 
-## Open rule question (ask the owner before Task 2 is marked done)
+## Ruling: the starter is the dealer's turn (owner decision, 6 Dec 2026)
 
-"Nobody may call until every player has had at least one turn." Does the dealer's starter drop count as the dealer's turn? This plan assumes **no**: the first call is possible from the dealer's own first draw-and-throw onwards. Keep this behind the single constant `STARTER_IS_A_TURN = false` in `src/stopbus/rules.ts` so the ruling is a one-line change.
+Putting down the starter card counts as the dealer's turn. So once every other player has had one draw and throw, everyone has had a turn: the player to the dealer's right may call on their first turn, and with 2 players the non-dealer may call on their first turn. Keep this as the constant `STARTER_IS_A_TURN = true` in `src/stopbus/rules.ts`.
 
 ---
 
@@ -95,7 +95,7 @@ export interface BusState {
   readonly winner: number | null;
 }
 ```
-- Produces (in `rules.ts`): `createBus(seats: number, dealer: number, random: RandomSource): BusState`, `busLegalMoves(state: BusState): BusAction[]`, `applyBusAction(state: BusState, action: BusAction, random: RandomSource): BusState` (throws `Error` on an illegal action), `canCall(state: BusState): boolean`, `STARTER_IS_A_TURN = false`.
+- Produces (in `rules.ts`): `createBus(seats: number, dealer: number, random: RandomSource): BusState`, `busLegalMoves(state: BusState): BusAction[]`, `applyBusAction(state: BusState, action: BusAction, random: RandomSource): BusState` (throws `Error` on an illegal action), `canCall(state: BusState): boolean`, `STARTER_IS_A_TURN = true`.
 
 Behaviour the engine must follow (spec rules 2-11):
 - `createBus` deals 3 to each seat in `inHand` (all seats) and 4 to the dealer, phase `"starter"`, turn = dealer.
@@ -110,7 +110,7 @@ Behaviour the engine must follow (spec rules 2-11):
   - the starter can be any of the dealer's 4 cards; afterwards it is seat 1's turn and phase `"draw"`
   - `busLegalMoves` in `"draw"` is exactly the two draws; in `"throw"` it lists all 4 cards, plus `call: true` variants only when allowed
   - you can throw back the card you just drew from `faceUp`
-  - the first player after the dealer cannot call on their first turn, even holding 31
+  - in a 4-player game with dealer 0, seats 1 and 2 cannot call on their first turn even holding 31, while seat 3 (to the dealer's right) can; in a 2-player game the non-dealer can call on their first turn
   - you cannot call when the score after the throw is 20
   - after a call by seat 2 in a 4-player game, seats 3, 0 and 1 each get one last turn, then `"showdown"`; the caller gets no further turn
   - empty deck: drawing from the deck turns over `faceUp` minus its top card, the oldest card becomes the new top, and the last thrown card stays face up (also during final turns)
