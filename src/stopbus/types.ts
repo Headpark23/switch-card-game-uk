@@ -18,9 +18,13 @@ export type BusAction =
   | { type: "draw"; from: "deck" | "faceUp" }
   | { type: "throw"; card: CardId; call?: boolean };
 
-/** One showdown: scores of the seats in that hand (in `inHand` order), the seats on top, and who called. */
+/**
+ * One showdown. `scores` and `hands` are both in that hand's `inHand` order (not indexed by seat):
+ * `scores[i]` and `hands[i]` belong to seat `inHand[i]`. `top` lists the seats on the top score.
+ */
 export interface BusShowdown {
   readonly scores: readonly number[];
+  readonly hands: readonly (readonly CardId[])[];
   readonly top: readonly number[];
   readonly caller: number | null;
 }

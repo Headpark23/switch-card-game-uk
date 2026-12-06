@@ -104,7 +104,8 @@ function showdown(state: BusState, random: RandomSource): BusState {
   const scores = state.inHand.map((seat) => handScore(state.hands[seat]));
   const best = Math.max(...scores);
   const top = state.inHand.filter((_, index) => scores[index] === best);
-  const record: BusShowdown = { scores, top, caller: state.caller };
+  const hands = state.inHand.map((seat) => [...state.hands[seat]]);
+  const record: BusShowdown = { scores, hands, top, caller: state.caller };
   const showdowns = [...state.showdowns, record];
   if (top.length === 1) {
     return { ...state, phase: "over", finalTurns: [], showdowns, winner: top[0] };

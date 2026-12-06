@@ -190,7 +190,12 @@ test.describe("Stop the Bus engine", () => {
     expect(state.showdowns).toHaveLength(0);
     state = turn(state, "deck", "5C");
     expect(state.finalTurns).toEqual([]);
-    expect(state.showdowns).toEqual([{ scores: [18, 9, 30, 17], top: [2], caller: 2 }]);
+    expect(state.showdowns).toEqual([{
+      scores: [18, 9, 30, 17],
+      hands: [["5D", "6D", "7D"], ["2H", "3H", "4H"], ["AS", "KS", "9S"], ["8D", "9D", "3S"]],
+      top: [2],
+      caller: 2,
+    }]);
     expect(state.winner).toBe(2);
     expect(state.phase).toBe("over");
     expect(busLegalMoves(state)).toEqual([]);
@@ -225,7 +230,12 @@ test.describe("Stop the Bus engine", () => {
     let state = withDeck(base, ["2C", "3C", "4C"], ["2D"], [["AH", "KH", "5C"], ["AS", "KS", "9H"]]);
     state = turn(state, "deck", "9H", true);
     state = turn(state, "deck", "3C");
-    expect(state.showdowns).toEqual([{ scores: [21, 21], top: [0, 1], caller: 1 }]);
+    expect(state.showdowns).toEqual([{
+      scores: [21, 21],
+      hands: [["AH", "KH", "5C"], ["AS", "KS", "4C"]],
+      top: [0, 1],
+      caller: 1,
+    }]);
     expect(state.winner).toBeNull();
     expect(state.playoff).toBe(1);
     expect(state.inHand).toEqual([0, 1]);
@@ -257,7 +267,12 @@ test.describe("Stop the Bus engine", () => {
     state = turn(state, "deck", "7C", true);
     expect(state.caller).toBe(4);
     for (const card of ["6C", "5C", "4C", "3C"] as CardId[]) state = turn(state, "deck", card);
-    expect(state.showdowns[0]).toEqual({ scores: [15, 21, 12, 21, 21], top: [1, 3, 4], caller: 4 });
+    expect(state.showdowns[0]).toEqual({
+      scores: [15, 21, 12, 21, 21],
+      hands: [["4H", "5H", "6H"], ["AS", "KS", "9H"], ["3D", "4D", "5D"], ["AH", "KH", "8D"], ["AD", "KD", "9C"]],
+      top: [1, 3, 4],
+      caller: 4,
+    });
     expect(state.playoff).toBe(1);
     expect(state.inHand).toEqual([1, 3, 4]);
     expect(state.dealer).toBe(1);
@@ -281,13 +296,34 @@ test.describe("Stop the Bus engine", () => {
     expect(state.finalTurns).toEqual([1, 3]);
     state = turn(state, "deck", "3C");
     state = turn(state, "deck", "2C");
-    expect(state.showdowns[1]).toEqual({ scores: [31, 31, 21], top: [1, 3], caller: 4 });
+    expect(state.showdowns[1]).toEqual({
+      scores: [31, 31, 21],
+      hands: [["AH", "KH", "QH"], ["AS", "KS", "QS"], ["AD", "KD", "3H"]],
+      top: [1, 3],
+      caller: 4,
+    });
     expect(state.playoff).toBe(2);
     expect(state.inHand).toEqual([1, 3]);
     expect(state.dealer).toBe(3);
     expect(state.winner).toBeNull();
     expect(state.hands[4]).toEqual([]);
     expect(state.hands[3]).toHaveLength(4);
+  });
+
+  test("a tied showdown keeps the tied hands' cards after the play-off redeal", () => {
+    const base = afterStarter(3);
+    let state = withDeck(base, ["2C", "3C", "4C", "5C"], ["2D"], [["4H", "5H", "6H"], ["AS", "KS", "9H"], ["AD", "KD", "8S"]]);
+    state = turn(state, "deck", "9H");
+    state = turn(state, "deck", "4C", true);
+    state = turn(state, "deck", "3C");
+    state = turn(state, "deck", "2C");
+    expect(state.playoff).toBe(1);
+    expect(state.inHand).toEqual([1, 2]);
+    // The redeal has replaced everyone's cards, but the showdown still shows what was held.
+    expect(state.hands[1]).not.toEqual(["AS", "KS", "5C"]);
+    expect(state.showdowns[0].hands).toEqual([["4H", "5H", "6H"], ["AS", "KS", "5C"], ["AD", "KD", "8S"]]);
+    expect(state.showdowns[0].scores).toEqual([15, 21, 21]);
+    expect(state.showdowns[0].top).toEqual([1, 2]);
   });
 
   test("holding 31 without calling does not win until the showdown", () => {
