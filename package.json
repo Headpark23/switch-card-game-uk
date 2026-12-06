@@ -9,6 +9,7 @@
     "test:runtime": "playwright test",
     "test:offline": "playwright test -c playwright.offline.config.ts",
     "test:sites": "node --test tests/unit/room.test.mjs tests/unit/sites-worker.test.mjs tests/unit/sync-worker.test.mjs tests/unit/vercel-db.test.mjs tests/unit/night-share.test.mjs tests/unit/hit-counter.test.mjs tests/unit/rate-limit.test.mjs tests/unit/stats.test.mjs",
+    "test:bus": "playwright test tests/e2e/bus-rules.spec.ts tests/e2e/bus-rules-sim.spec.ts",
     "test:rules": "node --test tests/unit/table-sim.test.mjs && node scripts/table-sim.mjs 4 500 1",
     "build:engine": "node scripts/build-room-engine.mjs",
     "predev": "npm run check:runtime",
