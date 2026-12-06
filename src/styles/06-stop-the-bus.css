@@ -1,0 +1,62 @@
+/* ── Stop the Bus table (Task 6). Builds on the Switch table: felt, seats, red active-seat glow, your seat. ── */
+.bus-table .seat-row.many{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bus-table .bus-seat{min-width:0}
+.bus-table .bus-seat .seat-fan{height:30px}
+.bus-table .bus-seat .seat-fan .playing-card{width:22px;margin-left:-13px}
+.bus-table .bus-seat .seat-fan .playing-card:first-child{margin-left:0}
+.bus-table .bus-seat.caller{border-color:var(--gold);box-shadow:0 0 0 2px #e6b84a55}
+.bus-table .bus-seat.caller .seat-state{color:#f1d899}
+.bus-table .bus-seat.out{opacity:.55}
+.bus-table .seat-state{white-space:nowrap}
+
+/* The two piles side by side on the felt, and the call announced across the bottom of it. */
+.bus-table .bus-felt{position:relative;min-height:150px;padding-bottom:30px}
+.bus-table .bus-faceup{position:relative}
+.switch-app .bus-table .bus-felt button:disabled{opacity:1;cursor:default}
+.bus-table .bus-pile{position:relative;display:block;width:62px;aspect-ratio:5/7}
+.bus-table .bus-pile>span{position:absolute;inset:0}
+.bus-table .bus-pile .playing-card{width:100%!important}
+.bus-table .bus-under{transform:rotate(-7deg) translate(-3px,2px);filter:brightness(.82)}
+.bus-table .bus-top .playing-card{box-shadow:0 0 8px #ffe19a77,0 6px 8px #02150f99;border-radius:4px}
+.bus-table .bus-empty{border:2px dashed #f1d89977;border-radius:6px}
+.bus-table .draw-pile,.bus-table .bus-faceup{cursor:default}
+.bus-table .bus-can-draw{cursor:pointer}
+.bus-table .bus-can-draw .playing-card{filter:drop-shadow(0 0 8px #ffe19acc)}
+.bus-table .bus-flier{position:absolute;inset:0;z-index:8;pointer-events:none;display:flex;align-items:flex-start;justify-content:center}
+.bus-table .draw-pile .bus-flier .playing-card{width:100%}
+.bus-stopped{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);z-index:9;display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 16px);white-space:nowrap;padding:4px 12px;border-radius:999px;background:#fbf6e9;color:#7e1d17;border:1px solid var(--gold);font-size:12px;font-weight:800;box-shadow:0 6px 16px #02150f55;animation:announce-in .2s ease-out}
+
+/* Your seat: live score, the actions, then your three or four cards. */
+.bus-table .bus-your-seat{display:grid;gap:6px}
+.bus-score{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:12px;color:var(--muted)}
+.bus-score strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:20px;color:var(--green)}
+.bus-score em{font-style:normal;font-size:11px;font-weight:700;color:#7e1d17}
+.bus-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.bus-actions .primary{width:auto;flex:1 1 130px;min-height:42px;padding:8px 14px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.bus-actions .primary:disabled{opacity:.55}
+.bus-actions .bus-call{background:#7e1d17;border-color:#7e1d17}
+.bus-table .bus-hand,.bus-table .bus-hand.player-hand{min-height:118px;padding:14px 8px 8px}
+
+/* The showdown sheet: every hand face up with its suit score. It renders in the phone's sheet portal, outside .switch-app, so it sets the colours itself. */
+.bus-sheet{--green:#053527;--gold:#ac7b26;--muted:#59605b;display:grid;gap:12px}
+.confirm-sheet.bus-sheet .primary{background:#053527}
+.bus-showdown{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.bus-showdown li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;border:1px solid #d8c99f;background:#fffaf0;border-radius:12px;padding:6px 10px}
+.bus-showdown li.top{border-color:var(--gold);background:#f6edcf}
+.bus-showdown li.me .bus-row-name{color:var(--green)}
+.bus-row-name{display:flex;align-items:center;gap:5px;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bus-row-name svg{color:#9a6d19;flex-shrink:0}
+.bus-row-name em{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;color:#fff7ea;background:#7e1d17;border-radius:999px;padding:1px 7px}
+.bus-row-cards{display:flex}
+.bus-row-cards .playing-card{width:32px;margin-left:-8px;border-radius:3px;box-shadow:0 1px 3px #0003}
+.bus-row-cards .playing-card:first-child{margin-left:0}
+.bus-row-score{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:16px;color:var(--green);white-space:nowrap}
+.bus-playoff{display:grid;gap:6px;border:1px solid var(--gold);background:#f6edcf;border-radius:14px;padding:12px}
+.bus-playoff strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:20px;color:var(--green)}
+.bus-playoff p{font-size:12px;color:var(--muted)}
+.bus-match-score{font-size:13px;font-weight:600;color:var(--green);text-align:center}
+.bus-sheet .primary,.bus-sheet .secondary{display:flex;align-items:center;justify-content:center;gap:8px}
+
+@media (min-height:780px){.bus-table .bus-pile{width:66px}}
+@media(max-width:360px){.bus-showdown li{grid-template-columns:minmax(0,1fr) auto;}.bus-row-cards{grid-column:1/-1;grid-row:2}}
+@media(prefers-reduced-motion:reduce){.bus-stopped{animation:none}}

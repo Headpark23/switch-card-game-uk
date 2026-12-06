@@ -264,6 +264,18 @@
   .switch-app .table-game .seat-fan .playing-card:first-child { margin-left: 0; }
 }
 
+/* Stop the Bus: the face-up pile matches the deck, and the showdown sheet (portalled outside .switch-app) grows with the room. */
+@media (min-width: 900px) {
+  .switch-app .bus-table .bus-pile { width: var(--tc); }
+  .switch-app .bus-table .bus-felt { padding-bottom: 44px; }
+  .switch-app .bus-stopped { font-size: 15px; padding: 6px 16px; bottom: 10px; }
+  .switch-app .bus-score { font-size: 14px; }
+  .switch-app .bus-score strong { font-size: 26px; }
+  .switch-app .bus-actions .primary { flex: 0 1 260px; min-height: 46px; font-size: 15px; }
+  .bus-row-cards .playing-card { width: 44px; }
+  .bus-row-name, .bus-row-score { font-size: 17px; }
+}
+
 /* The brand and learn links only appear in the full sidebar. These rules out-rank the phone tab-bar button styles. */
 .switch-app .bottom-tabs.v2 .side-brand,
 .switch-app .bottom-tabs.v2 .side-more { display: none !important; }

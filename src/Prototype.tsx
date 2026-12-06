@@ -10,7 +10,8 @@ import { flushSharedResults } from './switch/sync/shareNight';
 import { startClubSync } from './switch/sync/clubSync';
 import type { SwitchNightRecord } from './switch/store/history';
 import type { ComputerLevel } from './switch/ai/ai';
-import type { SeriesSetup } from './switch/formats/series';
+import { COMPUTER_NAMES_IN_ORDER, type SeriesSetup } from './switch/formats/series';
+import type { BusSetup } from './screens/BusTable';
 import type { ClubTabView } from './screens/ClubScreen';
 import WatchNight from './screens/WatchNight';
 import NightReminder from './components/NightReminder';
@@ -47,15 +48,16 @@ const FriendsTable = lazy(() => import('./screens/FriendsTable'));
 const OnlineTable = lazy(() => import('./screens/OnlineTable'));
 const MePage = lazy(() => import('./screens/MePage'));
 const ReplayScreen = lazy(() => import('./screens/ReplayScreen'));
+const BusTable = lazy(() => import('./screens/BusTable'));
 
-type Page = 'Learn' | 'Rules' | 'Cards' | 'Modes' | 'Watch' | 'Questions' | 'Tutorial' | 'Score' | 'Club' | 'Quick' | 'Puzzles' | 'Privacy' | 'Play' | 'Table' | 'Series' | 'Friends' | 'Online' | 'Me' | 'Replay';
+type Page = 'Learn' | 'Rules' | 'Cards' | 'Modes' | 'Watch' | 'Questions' | 'Tutorial' | 'Score' | 'Club' | 'Quick' | 'Puzzles' | 'Privacy' | 'Play' | 'Table' | 'Series' | 'Friends' | 'Online' | 'Me' | 'Replay' | 'Bus';
 type ScoreView = 'score' | 'history';
 type Tab = 'Home' | 'Play' | 'Score' | 'Club' | 'Me';
 
 /** Which of the five destinations each screen belongs to, so the bottom bar always shows where you are. Learning lives under Home, apart from competitive play. */
 const SECTION: Record<Page, Tab> = {
   Learn: 'Home', Rules: 'Home', Cards: 'Home', Questions: 'Home', Tutorial: 'Home', Puzzles: 'Home', Watch: 'Home',
-  Play: 'Play', Table: 'Play', Series: 'Play', Friends: 'Play', Online: 'Play',
+  Play: 'Play', Table: 'Play', Series: 'Play', Friends: 'Play', Online: 'Play', Bus: 'Play',
   Score: 'Score', Quick: 'Score', Modes: 'Score',
   Club: 'Club',
   Me: 'Me', Privacy: 'Me', Replay: 'Me',
@@ -69,6 +71,21 @@ const TABS: readonly { tab: Tab; label: string; Icon: typeof House }[] = [
   { tab: 'Me', label: 'Me', Icon: UserCircle },
 ];
 
+/**
+ * Dev and test builds only: `?bus=1&busSeed=N` opens a Stop the Bus table straight away with a default setup
+ * (`busSeats` computers, 1 to 7, default 3; Medium; a single game, or first to `busFirstTo` wins), until the Play entry point exists.
+ */
+function busTestSetup(): BusSetup | null {
+  if (!(import.meta.env.DEV || import.meta.env.VITE_SWITCH_FRAME === '1')) return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('bus') !== '1' || params.get('busSeed') === null) return null;
+    const count = Math.min(7, Math.max(1, Math.floor(Number(params.get('busSeats')) || 3)));
+    const firstTo = Math.min(5, Math.max(1, Math.floor(Number(params.get('busFirstTo')) || 1)));
+    return { computers: COMPUTER_NAMES_IN_ORDER.slice(0, count), level: 'standard', match: firstTo > 1 ? { type: 'first', games: firstTo } : { type: 'best', games: 1 } };
+  } catch { return null; }
+}
+
 function Loading() {
   return <p className="house-note" role="status">Loading…</p>;
 }
@@ -78,9 +95,10 @@ export default function Prototype() {
   const urlAs = (() => { try { return (new URLSearchParams(window.location.search).get('as') || '').trim().slice(0, 40); } catch { return ''; } })();
   const urlClub = (() => { try { return new URLSearchParams(window.location.search).get('club') ? true : false; } catch { return false; } })();
   const urlTable = (() => { try { return (new URLSearchParams(window.location.search).get('table') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); } catch { return ''; } })();
+  const [busSetup] = useState<BusSetup | null>(busTestSetup);
   const [inviteCode, setInviteCode] = useState(urlTable);
   const [nightCode, setNightCode] = useState(urlNight);
-  const [page, setPage] = useState<Page>(urlNight ? 'Watch' : urlTable ? 'Friends' : urlClub ? 'Club' : 'Learn');
+  const [page, setPage] = useState<Page>(busSetup ? 'Bus' : urlNight ? 'Watch' : urlTable ? 'Friends' : urlClub ? 'Club' : 'Learn');
   const [selected, setSelected] = useState<(typeof powers)[number] | null>(null);
   const [scrollKey, setScrollKey] = useState('');
   const [planOpen, setPlanOpen] = useState(false);
@@ -205,7 +223,7 @@ export default function Prototype() {
       </div>
     </nav>}
     <MobileScroll key={page} className="switch-scroll">
-      <main id="main-content" tabIndex={-1} className={'switch-content ' + (page === 'Learn' ? 'home' : 'interior') + (page === 'Tutorial' || page === 'Table' || page === 'Online' || (page === 'Series' && seriesAtTable) ? ' tutorial-page' : '') + (page === 'Cards' ? ' cards-page' : '') + (page === 'Rules' ? ' rules-page' : '')}>
+      <main id="main-content" tabIndex={-1} className={'switch-content ' + (page === 'Learn' ? 'home' : 'interior') + (page === 'Tutorial' || page === 'Table' || page === 'Bus' || page === 'Online' || (page === 'Series' && seriesAtTable) ? ' tutorial-page' : '') + (page === 'Cards' ? ' cards-page' : '') + (page === 'Rules' ? ' rules-page' : '')}>
         {page === 'Learn' && <>
           <HomeHub key={shownClubTick} onPlay={() => go('Play')} onResumeTable={resumeTable} onScore={() => openScore('score')} onClub={() => openClub('stats')} onShareClub={() => openClub('stats', 'share')} onAchievements={() => openMe('badges')} onRules={openRules} onPuzzles={() => { setPuzzleMode('pack'); go('Puzzles'); }} onDailyPuzzle={() => { setPuzzleMode('daily'); go('Puzzles'); }} onQuestions={() => go('Questions')} onPlan={() => setPlanOpen(true)} onJoin={() => go('Watch')} onJoinClub={() => openClub('stats', 'join')} onHistory={() => openClub('history')} onPower={setSelected} />
           <AccountPanel home />
@@ -225,6 +243,7 @@ export default function Prototype() {
             {page === 'Friends' && <FriendsTable key={inviteCode} initialCode={inviteCode} onOpenCode={openCode} onBack={() => { setInviteCode(''); go('Play'); }} onSeated={() => { setInviteCode(''); go('Online'); }} />}
             {page === 'Online' && <OnlineTable onLeave={() => go('Play')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} onReplay={openReplay} />}
             {page === 'Table' && <TableGame key={table.deal} opponents={table.opponents} level={table.level} resume={table.resume ? readActiveTable() : null} seatNames={table.resume ? undefined : table.names} onExit={() => go('Play')} onChange={() => go('Play')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} onReplay={openReplay} />}
+            {page === 'Bus' && busSetup && <BusTable setup={busSetup} onExit={() => go('Play')} onRules={openRules} />}
             {page === 'Series' && seriesRun && <SeriesPlay key={seriesRun.run} setup={seriesRun.setup} onTable={setSeriesAtTable} onExit={() => go('Play')} onChange={() => go('Play')} onMe={() => openMe('overview')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} />}
             {page === 'Me' && <MePage key={meSection} initialSection={meSection} onPlay={() => go('Play')} onClub={() => openClub('stats')} onPrivacy={() => go('Privacy')} onReplay={openReplay} onBack={() => go('Learn')} />}
             {page === 'Replay' && replayOf && <ReplayScreen gameId={replayOf.id} onBack={() => (replayOf.back === 'Me' ? openMe('overview') : go(replayOf.back))} />}
@@ -235,7 +254,7 @@ export default function Prototype() {
             {page === 'Privacy' && <Privacy onBack={() => openMe('overview')} />}
           </Suspense>
         </>}
-        {page !== 'Tutorial' && page !== 'Table' && page !== 'Online' && !(page === 'Series' && seriesAtTable) && page !== 'Cards' && <Suspense fallback={null}><AppFooter page={page} onPrivacy={() => go('Privacy')} /></Suspense>}
+        {page !== 'Tutorial' && page !== 'Table' && page !== 'Bus' && page !== 'Online' && !(page === 'Series' && seriesAtTable) && page !== 'Cards' && <Suspense fallback={null}><AppFooter page={page} onPrivacy={() => go('Privacy')} /></Suspense>}
       </main>
     </MobileScroll>
     {page === 'Learn' && <InstallBanner bottom={bottomInset + 92} />}
