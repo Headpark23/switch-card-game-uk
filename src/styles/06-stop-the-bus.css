@@ -60,3 +60,48 @@
 @media (min-height:780px){.bus-table .bus-pile{width:66px}}
 @media(max-width:360px){.bus-showdown li{grid-template-columns:minmax(0,1fr) auto;}.bus-row-cards{grid-column:1/-1;grid-row:2}}
 @media(prefers-reduced-motion:reduce){.bus-stopped{animation:none}}
+
+/* ── Stop the Bus entry points (Task 7). A mini add-on: always smaller and lower than anything Switch. ── */
+/* Home: one slim card at the foot of the lower section. */
+.home-bus-card{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border:1px dashed #cdbd93;border-radius:12px;background:#fbf6e9;color:var(--green)}
+.home-bus-card .mini-fan{width:44px;height:36px}
+.home-bus-card .mini-fan .playing-card{width:21px}
+.home-bus-card>span:nth-child(2){flex:1;min-width:0;display:grid;gap:1px}
+.home-bus-card strong{font-size:13px;font-weight:700}
+.home-bus-card em{font-style:normal;font-size:11.5px;color:var(--muted)}
+.home-bus-actions{display:flex;align-items:center;gap:10px;flex:none}
+.switch-app .home-bus-actions .secondary{width:auto;min-height:36px;padding:6px 14px;font-size:12.5px;font-weight:700}
+.switch-app .home-bus-actions .text-link{font-size:12.5px;min-height:36px}
+
+/* Play: the "Mini games" row below everything Switch, one small button in the way-to-play picker's look. */
+.bus-mini{margin-top:6px}
+.bus-mini>button{display:flex;align-items:center;gap:8px;width:100%;max-width:340px;border:1.5px dashed #d8c99f;border-radius:12px;background:#fffaf0;padding:7px 9px;text-align:left;min-height:54px;color:var(--ink)}
+.bus-mini>button .mini-fan{flex:none;transform:scale(.9);transform-origin:left center}
+.bus-mini>button .mode-text{display:grid;gap:2px;min-width:0}
+.bus-mini>button b{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;line-height:1.15}
+.bus-mini>button small{font-size:12px;line-height:1.3;color:var(--muted);font-weight:500}
+
+/* The setup sheet. */
+.bus-setup{display:grid;gap:16px;padding-bottom:12px}
+.bus-picks{display:flex;flex-wrap:wrap;gap:6px}
+.bus-picks button{display:inline-flex;align-items:center;gap:4px;border:1.5px solid #d8c99f;border-radius:999px;background:#fffaf0;padding:6px 12px;min-height:36px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.bus-picks button.active{background:#0d4a37;border-color:#e6c97f;color:#fff}
+.bus-setup .learn-aside{margin-top:0}
+
+/* The rules page: a short story, one step at a time, with real cards. */
+.bus-rules{display:grid;gap:12px}
+.bus-rules-steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.bus-rules-steps>li{display:grid;gap:8px;border:1px solid #ddd2bd;border-radius:14px;background:#fffdf7;padding:14px}
+.bus-rules-steps h2{display:flex;align-items:center;gap:10px;font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:21px;line-height:1.1;color:var(--green)}
+.bus-rules-num{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--green);color:#f1d899;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700}
+.bus-rules-steps p{font-size:13.5px;line-height:1.55;color:#35453d}
+.bus-rules-examples{display:grid;gap:8px}
+.bus-rules-hand{display:flex;align-items:center;gap:12px;border-radius:10px;background:linear-gradient(180deg,#0d4a37,#073a2b);padding:8px 12px}
+.bus-rules-cards{display:flex;flex:none}
+.bus-rules-cards .playing-card{width:40px;filter:drop-shadow(0 3px 4px #02150f88)}
+.bus-rules-cards .playing-card+.playing-card{margin-left:-12px}
+.bus-rules-score{display:grid;gap:2px;min-width:0;color:#fbf6e9}
+.bus-rules-score strong{font-family:'DM Serif Display',Georgia,serif;font-weight:400;font-size:24px;line-height:1;color:#f1d899}
+.bus-rules-score small{font-size:12px;line-height:1.35;color:#d9e3d4}
+.bus-rules-play{margin-top:4px}
+.bus-rules.in-sheet{padding-bottom:12px}

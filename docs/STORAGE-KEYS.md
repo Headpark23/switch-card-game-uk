@@ -27,6 +27,7 @@ Badges, passport stamps, trophies and stats are **derived** from these records o
 | `switchWelcome` | First-visit flag |
 | `switchTable` | Last opponents and level chosen in Play |
 | `switchComputerLevel` | Computer level (shared with guided practice) |
+| `switchBusChoice` | Last Stop the Bus setup: number of computers, picked computers, level, single game / first to / best of and the count. Read defensively; per device. Its level starts from `switchComputerLevel` but never writes back to it. |
 | `switchGuidance` | Guided-game automatic coaching on/off |
 | `switchFeedback` | Sounds and vibration on/off |
 | `switchPuzzles` | Puzzle progress |

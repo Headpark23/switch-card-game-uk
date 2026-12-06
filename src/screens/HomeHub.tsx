@@ -12,7 +12,7 @@ import { modeInfo } from '../switch/formats/series';
 import { getHistory } from '../switch/store/history';
 import { getProfiles, resolveHistoryPlayerId } from '../switch/store/profiles';
 import { powers } from '../services/content';
-import { Fan } from '../components/ui';
+import { Fan, MiniFan } from '../components/ui';
 
 const FORMAT_NAMES: Record<string, string> = { 'head-to-head': 'One v One', domino: 'Dominoes', darts: 'Darts', league: 'Group Play', knockout: 'Last One Out', cup: 'Switch Cup' };
 const LEVEL_NAMES: Record<string, string> = { relaxed: 'Easy', standard: 'Medium', sharp: 'Hard' };
@@ -52,6 +52,9 @@ type Props = {
   onJoinClub: () => void;
   onHistory: () => void;
   onPower: (power: (typeof powers)[number]) => void;
+  /** Stop the Bus, the small side game: open its setup, or its rules. */
+  onBus: () => void;
+  onBusRules: () => void;
 };
 
 /** HOME: a compact, personal dashboard on the photographic card-table background. */
@@ -150,6 +153,13 @@ export default function HomeHub(props: Props) {
       </nav>
 
       <button className="home-daily v2" onClick={() => props.onPower(power)}><Fan codes={power.cards.slice(0, 3)} /><span><strong>{power.name}</strong><em>{power.short} · today’s power card</em></span><ArrowRight size={15} /></button>
+
+      {/* A mini add-on, kept last and small: never a launch tile, never above Switch. */}
+      <div className="home-bus-card" data-testid="home-bus">
+        <MiniFan codes={['AS', 'KS', 'QS']} />
+        <span><strong>Also in the box: Stop the Bus</strong><em>Three cards, one suit, 31 is perfect.</em></span>
+        <span className="home-bus-actions"><button className="secondary" onClick={props.onBus}>Play</button><button className="text-link" onClick={props.onBusRules}>Rules</button></span>
+      </div>
     </section>
     {confirmSheet}
   </>;

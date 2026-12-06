@@ -419,3 +419,12 @@ input, textarea { cursor: text !important; }
   .switch-app .table-game .draw-pile span, .switch-app .table-game .discard-pile > span { font-size: 12px; }
 }
 }
+
+/* ---------- Stop the Bus entry points: kept small on every layout ---------- */
+@media (min-width: 1100px) {
+  .device-screen-native .home-lower > .home-bus-card { grid-column: 1 / -1; max-width: 640px; }
+  .device-screen-native .bus-rules { max-width: 760px; }
+  .device-screen-native .bus-rules-steps p { font-size: 15px; }
+  .device-screen-native .bus-rules-cards .playing-card { width: 52px; }
+  .device-screen-native .bus-rules-score small { font-size: 14px; }
+}

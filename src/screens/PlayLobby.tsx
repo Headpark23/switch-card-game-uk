@@ -57,10 +57,12 @@ type Props = {
   onMe: () => void;
   onLearn: () => void;
   onFriends: () => void;
+  /** Opens the Stop the Bus setup: a mini game, offered below everything Switch. */
+  onBus: () => void;
 };
 
 /** PLAY: the competitive game against 1 to 5 computers, as a single game or a tournament. Guided practice lives in Learn the Rules, apart from this. */
-export default function PlayLobby({ onDeal, onStartSeries, onResume, onMe, onLearn, onFriends }: Props) {
+export default function PlayLobby({ onDeal, onStartSeries, onResume, onMe, onLearn, onFriends, onBus }: Props) {
   const [choice, setChoice] = useState(loadTableChoice);
   const [speed, setSpeed] = useState<Speed>(readSpeed);
   const [active] = useState(readActiveTable);
@@ -196,6 +198,11 @@ export default function PlayLobby({ onDeal, onStartSeries, onResume, onMe, onLea
 
     <button className="learn-aside" onClick={onLearn}><BookOpen size={18} weight="bold" /><span><strong>Still learning?</strong><small>Practise with hints in Learn the Rules. Practice games are never counted.</small></span><ArrowRight size={14} /></button>
     </div>
+    </div>
+
+    <div className="lobby-group bus-mini" role="group" aria-label="Mini games" data-testid="play-mini-games">
+      <h2>Mini games</h2>
+      <button onClick={onBus} data-testid="bus-entry" aria-label="Stop the Bus: 3 cards, one suit, 31 is perfect"><MiniFan codes={['AS', 'KS', 'QS']} /><span className="mode-text"><b>Stop the Bus</b><small>3 cards, one suit, 31 is perfect</small></span></button>
     </div>
   </section>;
 }
