@@ -12,7 +12,7 @@ import { getProfiles, putProfiles } from "../store/profiles";
 
 type Extensions = Record<string, unknown>;
 
-const LIST_KEYS = ["switchProfiles", "switchSeasons", "switchNightHistory", "switchComputerGames"] as const;
+const LIST_KEYS = ["switchProfiles", "switchSeasons", "switchNightHistory", "switchComputerGames", "switchBusGames"] as const;
 /** Single values where this phone wins, and a second phone fills the gap. */
 const VALUE_KEYS = ["switchClub", "switchMe", "switchLastPlace", "switchAccountMe"] as const;
 /**

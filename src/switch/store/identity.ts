@@ -1,10 +1,12 @@
 import { getComputerGames, getMeId, putMeId } from "./computerLog";
+import { getBusGames } from "../../stopbus/store";
 import { getHistory } from "./history";
 import { getProfiles, putProfiles } from "./profiles";
 
 type Extensions = Readonly<Record<string, unknown>>;
 
 const GAMES_KEY = "switchComputerGames";
+const BUS_GAMES_KEY = "switchBusGames";
 const HISTORY_KEY = "switchNightHistory";
 const SEASONS_KEY = "switchSeasons";
 const isPlaceholder = (name: string) => name.trim().toLowerCase() === "you";
@@ -20,6 +22,9 @@ export function mergeProfiles(extensions: Extensions, fromId: string, intoId: st
   if (!into || !profiles.some((profile) => profile.id === fromId)) return { ...extensions };
   const next: Record<string, unknown> = { ...extensions };
   next[GAMES_KEY] = getComputerGames(extensions).map((game) => (game.playerId === fromId ? { ...game, playerId: intoId } : game));
+  if (Array.isArray(extensions[BUS_GAMES_KEY])) {
+    next[BUS_GAMES_KEY] = getBusGames(extensions).map((game) => (game.playerId === fromId ? { ...game, playerId: intoId } : game));
+  }
   if (Array.isArray(extensions[HISTORY_KEY])) {
     next[HISTORY_KEY] = getHistory(extensions).map((night) => {
       if (!night.players.some((player) => player.id === fromId) || night.players.some((player) => player.id === intoId)) return night;

@@ -109,3 +109,9 @@ New per-device keys, outside the club document and never synced or shared:
 | `switchRecordReplays` | Up to four replays: the games that hold your longest or shortest game by moves or by time | Kept beyond the newest 30 of `switchGameReplays` so a record can always be watched. Only replays that carry hands are kept here. |
 | `seconds` on each record in `switchComputerGames` | How long the game took to play, in seconds | Optional. Pauses over two minutes (the app closed mid-game) are cut short. Games saved before this have none; Me works it out from a replay still on the phone. |
 | `start.hands`, `drew`, `moves`, `seconds` in a replay | Every seat's cards at the deal, the cards each move picked up, and the finished game's move count and playing time | Replays now show every hand face up (replaces "public information only" above). Against the computer the phone records them; at an online table the server sends them only after the game ends. Older replays have none and show card counts only. |
+
+## Stop the Bus (6 Dec 2026)
+
+| Key / field | What it holds | Notes |
+| --- | --- | --- |
+| `switchBusGames` | Every finished Stop the Bus game, newest first: player, opponents, level, won, match, whether you called and on what score, caught out, 31s, play-off hands, rivals, seconds and every showdown | Capped at 2,000. A club-document list synced by id (`LIST_KEYS` in `src/switch/sync/sync.ts`); `mergeProfiles` re-points `playerId` like `switchComputerGames`. Never mixed into `switchComputerGames`, so Switch stats, streaks, badges and trophies are unchanged. |
