@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { CaretDown, Fire, Flame, Globe, House, Robot, Trophy, Target } from '@phosphor-icons/react';
+import { CaretDown, Bus, Fire, Flame, Globe, House, Robot, Trophy, Target } from '@phosphor-icons/react';
 
-/** The four ways a game can sit in your history. */
-export type HistoryCategory = 'all' | 'computer' | 'online' | 'home';
-export type EntryKind = 'computer' | 'online' | 'home';
+/** The ways a game can sit in your history. Stop the Bus is its own small list: it is never part of 'all' or of any Switch number. */
+export type HistoryCategory = 'all' | 'computer' | 'online' | 'home' | 'bus';
+export type EntryKind = 'computer' | 'online' | 'home' | 'bus';
 
 /** One finished game, whatever way it was played: one line in the list, one slice of every chart. */
 export interface HistoryEntry {
@@ -19,21 +19,22 @@ export interface HistoryEntry {
 }
 
 export const CATEGORIES: readonly { id: HistoryCategory; label: string }[] = [
-  { id: 'all', label: 'Everything' }, { id: 'computer', label: 'v Computer' }, { id: 'online', label: 'Online' }, { id: 'home', label: 'At home' },
+  { id: 'all', label: 'Everything' }, { id: 'computer', label: 'v Computer' }, { id: 'online', label: 'Online' }, { id: 'home', label: 'At home' }, { id: 'bus', label: 'Stop the Bus' },
 ];
-const KIND_NAME: Record<EntryKind, string> = { computer: 'v Computer', online: 'Online', home: 'At home' };
+const KIND_NAME: Record<EntryKind, string> = { computer: 'v Computer', online: 'Online', home: 'At home', bus: 'Stop the Bus' };
 const EMPTY: Record<HistoryCategory, string> = {
   all: 'Nothing here yet. Play the computer, play with friends, or score a night at home and it lands in this list.',
   computer: 'No games against the computer yet. Every finished game in Play is logged here.',
   online: 'No online games yet. Play with friends and family from Play and every result lands here.',
   home: 'No games scored at home yet. Score a real card night in Score and it lands here.',
+  bus: 'No Stop the Bus games yet.',
 };
 
 const day = (when: string, options: Intl.DateTimeFormatOptions) => new Date(when).toLocaleDateString('en-GB', options);
 const pct = (won: number, total: number) => (total ? Math.round((won / total) * 100) : 0);
 
 function KindIcon({ kind, size = 16 }: { kind: EntryKind; size?: number }) {
-  return kind === 'computer' ? <Robot size={size} weight="fill" /> : kind === 'online' ? <Globe size={size} weight="fill" /> : <House size={size} weight="fill" />;
+  return kind === 'bus' ? <Bus size={size} weight="fill" /> : kind === 'computer' ? <Robot size={size} weight="fill" /> : kind === 'online' ? <Globe size={size} weight="fill" /> : <House size={size} weight="fill" />;
 }
 
 function streaks(entries: readonly HistoryEntry[]) {
@@ -97,12 +98,14 @@ function Compare({ entries }: { entries: readonly HistoryEntry[] }) {
 /** The charts for whichever category is chosen, above a list of one-line rows that open on touch. */
 export default function HistoryPanel({ entries, category, onCategory }: { entries: readonly HistoryEntry[]; category: HistoryCategory; onCategory: (next: HistoryCategory) => void }) {
   const [openKey, setOpenKey] = useState<string | null>(null);
-  const shown = category === 'all' ? entries : entries.filter((entry) => entry.kind === category);
+  // Everything below (streaks, charts, counts) is computed from `shown` or `switchEntries`, so Stop the Bus can never leak into a Switch number.
+  const switchEntries = entries.filter((entry) => entry.kind !== 'bus');
+  const shown = category === 'all' ? switchEntries : entries.filter((entry) => entry.kind === category);
   const sorted = [...shown].sort((a, b) => Date.parse(b.when) - Date.parse(a.when));
   const won = shown.filter((entry) => entry.won).length; const lost = shown.length - won;
   const { best, current } = streaks(shown);
   const recent = sorted.slice(0, 12);
-  const counts = (id: HistoryCategory) => (id === 'all' ? entries.length : entries.filter((entry) => entry.kind === id).length);
+  const counts = (id: HistoryCategory) => (id === 'all' ? switchEntries.length : entries.filter((entry) => entry.kind === id).length);
   const tally = new Map<string, number>(); for (const entry of shown) tally.set(entry.type, (tally.get(entry.type) ?? 0) + 1);
   const favourite = [...tally.entries()].sort((a, b) => b[1] - a[1])[0];
 
@@ -142,7 +145,7 @@ export default function HistoryPanel({ entries, category, onCategory }: { entrie
           {open && <div className="hx-more">
             <p>{entry.detail}</p>
             <p className="hx-when">{KIND_NAME[entry.kind]} · {day(entry.when, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
-            <button type="button" className="secondary" onClick={entry.open}>Full score</button>
+            <button type="button" className="secondary" onClick={entry.open}>{entry.kind === 'bus' ? 'Full record' : 'Full score'}</button>
           </div>}
         </li>;
       })}</ul>

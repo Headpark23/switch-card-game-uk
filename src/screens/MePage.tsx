@@ -29,6 +29,8 @@ import { AccountPanel } from '../components/AccountPanel';
 import InstallButton from '../components/InstallButton';
 import HistoryPanel, { type HistoryCategory, type HistoryEntry } from '../components/HistoryPanel';
 import { LegendsCard } from '../components/LegendsCard';
+import BusStatsCard, { BusGameSheet } from '../components/BusStatsCard';
+import { getBusGames, type BusGame } from '../stopbus/store';
 import { readAutoSort, saveAutoSort } from '../components/tablePrefs';
 
 type Section = 'overview' | 'history' | 'computer' | 'badges' | 'passport' | 'trophies' | 'settings';
@@ -48,7 +50,7 @@ function Bar({ label, value, total }: { label: string; value: number; total: num
 function percent(rate: number) { return `${Math.round(rate * 100)}%`; }
 
 /** Your own corner: who you are, every night and computer game you have played, your badges and passport. */
-export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, initialSection = 'overview' }: { onPlay: () => void; onClub: () => void; onPrivacy?: () => void; onReplay?: (gameId: string) => void; onBack?: () => void; initialSection?: Section }) {
+export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, onBus, initialSection = 'overview' }: { onPlay: () => void; onClub: () => void; onBus?: () => void; onPrivacy?: () => void; onReplay?: (gameId: string) => void; onBack?: () => void; initialSection?: Section }) {
   const keyboard = useKeyboard();
   const [extensions, setExtensions] = useState(readClub);
   // A shared club changed under this screen: show the new players and nights without losing the tab you are on.
@@ -69,6 +71,7 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, in
   const [openNight, setOpenNight] = useState<SwitchNightRecord | null>(null);
   const [openGame, setOpenGame] = useState<ComputerGame | null>(null);
   const [stat, setStat] = useState<StatId | null>(null);
+  const [openBus, setOpenBus] = useState<BusGame | null>(null);
   // Run the change once on its own first, so a mistake shows as a message instead of blanking the page.
   const apply = (change: (current: Record<string, unknown>) => Record<string, unknown>) => { change(readClub()); setExtensions(updateClub(change)); };
 
@@ -99,6 +102,8 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, in
   const nights = getHistory(extensions);
   const computerAll = getComputerGames(extensions);
   const games = computerAll.filter((game) => game.playerId === me.id);
+  // Stop the Bus is kept apart: it feeds only its own card and History filter, never a Switch number. The merge does not sort, so newest-first is done here.
+  const busGames = getBusGames(extensions).filter((game) => game.playerId === me.id).sort((a, b) => Date.parse(b.playedAt) - Date.parse(a.playedAt));
   const summary = summariseComputerGames(games);
   const byMode = summariseByMode(games);
   const rivals = summariseRivals(games);
@@ -137,6 +142,9 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, in
         detail: `${!game.won && winner ? `${winner} won · ` : ''}${mode === 'single' ? '' : `${modeInfo(mode).name}${game.series ? (game.series.won ? ' · won the whole thing' : ` · finished ${ordinal(game.series.place)} overall`) : ''} · `}${game.online ? `Online · ${game.opponents + 1} players` : game.opponents === 1 ? '1 opponent' : `${game.opponents} opponents`} · ${LEVEL_NAMES[game.level]} · ${game.moves} moves`,
         won: game.won, open: () => setOpenGame(game) };
     }),
+    ...busGames.map((game): HistoryEntry => ({ key: `bus-${game.id}`, when: game.playedAt, kind: 'bus', type: 'Stop the Bus', title: game.won ? 'Won Stop the Bus' : 'Lost Stop the Bus',
+      detail: `${game.opponents === 1 ? '1 opponent' : `${game.opponents} opponents`} · ${LEVEL_NAMES[game.level]}${game.called ? ` · you called${game.callScore !== undefined ? ` on ${game.callScore}` : ''}${game.caughtOut ? ', caught out' : ''}` : ''}`,
+      won: game.won, open: () => setOpenBus(game) })),
   ];
 
   const rename = async () => {
@@ -182,6 +190,9 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, in
         {profiles.length > 1 && <details><summary>Not {me.name}? Switch player</summary><div className="player-tokens">{profiles.filter((profile) => profile.id !== me.id).map((profile) => <button key={profile.id} data-colour={profile.colour} onClick={() => apply((current) => claimMe(current, profile.id))}>{profile.name}</button>)}</div></details>}
       </div>
       <button className="text-link" onClick={onClub}>Whole-club stats and seasons <ArrowRight size={16} /></button>
+      {busGames.length > 0
+        ? <BusStatsCard games={busGames} onHistory={() => { keyboard.hide(); setFilter('bus'); setSection('history'); }} />
+        : onBus && <button className="text-link bus-try" onClick={onBus}>Try Stop the Bus <ArrowRight size={16} /></button>}
     </>}
 
     {section === 'history' && <HistoryPanel entries={rows} category={filter} onCategory={setFilter} />}
@@ -228,6 +239,7 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, in
     </>}
 
     <NightDetail night={openNight} game={openGame} meId={me.id} profiles={allProfiles} onClose={() => { setOpenNight(null); setOpenGame(null); }} onReplay={onReplay ? (id) => { setOpenGame(null); onReplay(id); } : undefined} />
+    <BusGameSheet game={openBus} onClose={() => setOpenBus(null)} />
     {confirmSheet}
     {section === 'badges' && <BadgeWall badges={badges} />}
     {section === 'passport' && <PassportBook stamps={stamps} towns={townStamps} nights={myNights} name={me.name} showGpsControls onGpsStamped={() => setGpsTick((tick) => tick + 1)} />}

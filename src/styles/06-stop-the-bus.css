@@ -105,3 +105,11 @@
 .bus-rules-score small{font-size:12px;line-height:1.35;color:#d9e3d4}
 .bus-rules-play{margin-top:4px}
 .bus-rules.in-sheet{padding-bottom:12px}
+.bus-stats-card{display:grid;gap:8px;margin-top:6px;padding:10px 12px;border:1px dashed #cdbd93;border-radius:12px;background:#fbf6e9}
+.bus-stats-card h3{display:flex;align-items:center;gap:6px;margin:0;font-size:14px;color:var(--green)}
+.bus-stats-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;list-style:none;margin:0;padding:0}
+.bus-stats-tiles li{display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:10px;background:#fffdf7;border:1px solid #e6dcc0;line-height:1.1}
+.bus-stats-tiles b{font-family:'DM Serif Display',Georgia,serif;font-size:18px;font-weight:400;color:var(--green)}
+.bus-stats-tiles span{font-size:10px;color:var(--muted);text-align:center}
+.bus-stats-card .secondary{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;font-size:13px}
+.bus-try{align-self:center;font-size:13px}
