@@ -97,6 +97,8 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
   const [selected, setSelected] = useState<CardId | null>(null);
   const [line, setLine] = useState('');
   const [motion, setMotion] = useState<Motion | null>(null);
+  /** The seat whose card is still in the air. Until it lands, that seat keeps the turn on screen and its card count is the old one. */
+  const [landing, setLanding] = useState<{ id: number; seat: number; kind: 'draw' | 'throw' } | null>(null);
   /** Every throw (the starter included) by seat, this game: what the table saw, in order. */
   const [throws, setThrows] = useState<number[]>([]);
   const [wins, setWins] = useState<number[]>(() => Array.from({ length: seats }, () => 0));
@@ -179,6 +181,7 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
       const taken = action.from === 'faceUp' ? before.faceUp[before.faceUp.length - 1] : after.hands[seat][after.hands[seat].length - 1];
       drawLine.current = action.from === 'faceUp' ? `${who} took the ${label(taken)}` : seat === 0 ? `You drew the ${label(taken)}` : `${who} drew from the deck`;
       setMotion({ id: motionId.current, kind: 'draw', seat, from: action.from, card: action.from === 'faceUp' ? taken : 'back' });
+      if (pace.flight > 0) setLanding({ id: motionId.current, seat, kind: 'draw' });
       setLine(seat === 0 ? `${drawLine.current}.` : `${drawLine.current}…`);
       cue('draw');
       commit(after);
@@ -186,6 +189,7 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     }
 
     setMotion({ id: motionId.current, kind: 'throw', seat, card: action.card });
+    if (pace.flight > 0) setLanding({ id: motionId.current, seat, kind: 'throw' });
     setThrows((list) => [...list, seat]);
     const calling = action.type === 'throw' && action.call === true;
     pauseNext.current = calling;
@@ -211,9 +215,10 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
 
   // The computers take their turns one after another: a pause to choose, the draw, a pause, then the throw.
   useEffect(() => {
-    if (held || game.turn === 0) return;
+    if (held || landing || game.turn === 0) return;
     if (game.phase !== 'starter' && game.phase !== 'draw' && game.phase !== 'throw') return;
-    const delay = game.phase === 'throw' ? pace.throwGap : pace.think + (pauseNext.current ? pace.callPause : 0);
+    // The dealer's starter is a whole turn (STARTER_IS_A_TURN), so it takes as long as a draw and a throw.
+    const delay = game.phase === 'throw' ? pace.throwGap : game.phase === 'starter' ? pace.think + pace.throwGap : pace.think + (pauseNext.current ? pace.callPause : 0);
     const timer = window.setTimeout(() => {
       const now = gameRef.current;
       if (now !== game) return;
@@ -221,7 +226,14 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
       act(chooseBusAction(now, setup.level, dealRef.current.random, memory.current));
     }, delay);
     return () => window.clearTimeout(timer);
-  }, [game, held, pace, setup.level]);
+  }, [game, held, landing, pace, setup.level]);
+
+  // The next player only takes over once the card in the air has landed.
+  useEffect(() => {
+    if (!landing) return;
+    const timer = window.setTimeout(() => setLanding((current) => (current?.id === landing.id ? null : current)), pace.flight);
+    return () => window.clearTimeout(timer);
+  }, [landing, pace]);
 
   // The showdown sheet opens a moment after the last card lands, so the last throw is seen first.
   useEffect(() => {
@@ -259,7 +271,7 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     pauseNext.current = false;
     callScore.current = undefined;
     showdownSeats.current = [];
-    setHeld(null); setSelected(null); setLine(''); setMotion(null); setThrows([]);
+    setHeld(null); setSelected(null); setLine(''); setMotion(null); setLanding(null); setThrows([]);
   }
 
   function dealPlayoff() {
@@ -268,7 +280,7 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     memory.current = undefined;
     drawLine.current = '';
     commit(held.next);
-    setHeld(null); setSelected(null); setLine(''); setMotion(null);
+    setHeld(null); setSelected(null); setLine(''); setMotion(null); setLanding(null);
   }
 
   const nextGame = () => startGame(deal.number + 1, nextDealer(deal.first.dealer, seats));
@@ -279,10 +291,11 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
   };
 
   const legal = useMemo(() => busLegalMoves(game), [game]);
-  const yourMove = !held && game.turn === 0 && (game.phase === 'starter' || game.phase === 'draw' || game.phase === 'throw');
+  const yourMove = !held && !landing && game.turn === 0 && (game.phase === 'starter' || game.phase === 'draw' || game.phase === 'throw');
   const canDraw = (from: 'deck' | 'faceUp') => yourMove && legal.some((move) => move.type === 'draw' && move.from === from);
   const callable = (card: CardId) => yourMove && legal.some((move) => move.type === 'throw' && move.card === card && move.call === true);
-  const hand = game.hands[0];
+  // Your drawn card joins the hand when it arrives.
+  const hand = landing?.kind === 'draw' && landing.seat === 0 ? game.hands[0].slice(0, -1) : game.hands[0];
   const choosing = yourMove && (game.phase === 'starter' || game.phase === 'throw');
 
   function draw(from: 'deck' | 'faceUp') {
@@ -309,11 +322,12 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     act({ type: 'throw', card: selected, ...(call ? { call: true } : {}) });
   }
 
-  const active = game.turn;
+  const active = landing ? landing.seat : game.turn;
+  const yourTurnShown = !held && active === 0;
   const caller = game.caller;
   const top = game.faceUp[game.faceUp.length - 1] as CardId | undefined;
   const under = game.faceUp[game.faceUp.length - 2] as CardId | undefined;
-  const status = held ? 'SHOWDOWN' : yourMove ? 'YOUR MOVE' : `${names[active].toUpperCase()} IS CHOOSING`;
+  const status = held ? 'SHOWDOWN' : yourTurnShown ? 'YOUR MOVE' : landing ? `${names[active].toUpperCase()} ${landing.kind === 'draw' ? 'DRAWS' : 'THROWS'}` : `${names[active].toUpperCase()} IS CHOOSING`;
   const owedLast = caller !== null && game.finalTurns.includes(0);
   const prompt = game.phase === 'starter' ? 'You deal. Choose a card to put face up and start.'
     : game.phase === 'draw' ? (owedLast ? `Last turn: ${names[caller ?? 0]} stopped the bus. Take the face-up card or draw from the deck.` : 'Take the face-up card or draw from the deck.')
@@ -332,8 +346,8 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
   const scoreLine = names.map((name, seat) => `${name} ${wins[seat]}`).join(' · ');
 
   return <section ref={sectionRef} className="tutorial game-tutorial table-game bus-table" aria-label={`Stop the Bus against ${seats === 2 ? 'the computer' : `${seats - 1} computers`}`}
-    data-phase={game.phase} data-turn={game.turn} data-dealer={game.dealer} data-caller={caller ?? ''} data-throws={throws.join(' ')} data-busy={held ? 'yes' : 'no'}>
-    <div className={'turn-banner ' + (yourMove ? 'you' : 'computer')}>
+    data-phase={game.phase} data-turn={game.turn} data-dealer={game.dealer} data-caller={caller ?? ''} data-throws={throws.join(' ')} data-busy={held || landing ? 'yes' : 'no'} data-active={held ? '' : active}>
+    <div className={'turn-banner ' + (yourTurnShown ? 'you' : 'computer')}>
       <span className="turn-dot" aria-hidden="true" />
       <span className="turn-status" aria-live="polite" data-testid="turn-status">{status}</span>
       <em className="dealer-chip" aria-label={`Dealer: ${names[game.dealer]}`}>Dealer · {names[game.dealer]}</em>
@@ -344,10 +358,10 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     <div className={`seat-row seats-${seats - 1}${seats - 1 > 4 ? ' many' : ''}`} role="list" aria-label="Players at the table">
       {names.slice(1).map((name, index) => {
         const seat = index + 1;
-        const count = game.hands[seat].length;
+        const count = game.hands[seat].length - (landing?.kind === 'draw' && landing.seat === seat ? 1 : 0);
         const playing = game.inHand.includes(seat);
         const turn = !held && active === seat && playing;
-        const state = !playing ? 'Sitting out' : caller === seat ? 'Called the bus!' : turn ? 'Choosing' : caller !== null && game.finalTurns.includes(seat) ? 'Last turn' : '';
+        const state = !playing ? 'Sitting out' : caller === seat ? 'Called the bus!' : turn && !landing ? 'Choosing' : caller !== null && game.finalTurns.includes(seat) ? 'Last turn' : '';
         return <div role="listitem" key={name} data-seat={seat} className={'seat bus-seat' + (turn ? ' turn' : '') + (caller === seat ? ' caller' : '') + (playing ? '' : ' out')} aria-label={`${name}${game.dealer === seat ? ', dealer' : ''}${state ? `, ${state.toLowerCase()}` : ''}`}>
           <span className="seat-name">{name}{game.dealer === seat && <i className="dealer-pip" title="Dealer">D</i>}</span>
           <span className="seat-fan" aria-hidden="true">{Array.from({ length: count }, (_, i) => <CardImage code="back" key={i} />)}</span>
@@ -372,8 +386,8 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
       {caller !== null && <div className="bus-stopped" role="status" data-testid="bus-stopped"><Bus size={16} weight="bold" />Bus stopped by {names[caller]}</div>}
     </div>
     <p className="game-notice" aria-live="polite">{notice}</p>
-    <div className={'your-seat bus-your-seat' + (yourMove ? ' turn' : '')} data-seat="0">
-      {yourMove && <span className="your-move-tag" aria-hidden="true">Your move</span>}
+    <div className={'your-seat bus-your-seat' + (yourTurnShown ? ' turn' : '')} data-seat="0">
+      {yourTurnShown && <span className="your-move-tag" aria-hidden="true">Your move</span>}
       {game.inHand.includes(0)
         ? <div className="bus-score" data-testid="bus-score"><span>{keptCaption}</span><strong>{scoreText(kept)}</strong>{caller === 0 && <em>You called</em>}</div>
         : <div className="bus-score" data-testid="bus-score"><span>You are out of this play-off</span></div>}

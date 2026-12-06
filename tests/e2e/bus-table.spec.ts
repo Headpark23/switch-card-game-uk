@@ -249,3 +249,38 @@ test("in a match the sheet shows the score and Next game, and the next game is d
   expect(game.match).toEqual({ type: "first", games: 2 });
   expect(game.matchId).toMatch(/^busmatch-/);
 });
+
+test.describe("at normal speed", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("switchRealPace", "1"));
+  });
+
+  test("a computer dealer's starter is a whole turn: at least 2 seconds", async ({ page }) => {
+    // Seed 1 with one computer: John deals.
+    await openTable(page, "frame=1&bus=1&busSeed=1&busSeats=1");
+    const started = Date.now();
+    expect(await attr(page, "data-dealer")).toBe("1");
+    expect(await attr(page, "data-phase")).toBe("starter");
+    await expect.poll(() => attr(page, "data-phase"), { timeout: 8_000 }).toBe("draw");
+    expect(Date.now() - started).toBeGreaterThanOrEqual(2_000);
+  });
+
+  test("the turn stays with you until your card lands, and a drawn card joins the hand when it arrives", async ({ page }) => {
+    test.setTimeout(45_000);
+    // Seed 2 with one computer: you deal.
+    await openTable(page, "frame=1&bus=1&busSeed=2&busSeats=1");
+    await hand(page).first().click();
+    await page.getByRole("button", { name: "Put down to start" }).click();
+    // The starter is in the air: you still hold the turn, and John is not lit yet.
+    expect(await attr(page, "data-active")).toBe("0");
+    expect(await page.locator('.bus-seat[data-seat="1"].turn').count()).toBe(0);
+    await expect.poll(() => attr(page, "data-active")).toBe("1");
+    await expect(page.locator('.bus-seat[data-seat="1"]')).toHaveClass(/turn/);
+
+    expect(await yourMove(page)).toBe("draw");
+    await page.getByTestId("bus-deck").click();
+    // The drawn card is still on its way: three cards, until it arrives.
+    expect(await hand(page).count()).toBe(3);
+    await expect(hand(page)).toHaveCount(4);
+  });
+});
