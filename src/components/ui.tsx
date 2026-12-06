@@ -13,9 +13,20 @@ export const rank=(card:string)=>rankOf(card as CardId);
 export const suit=(card:string)=>suitOf(card as CardId);
 export const isRedKing=(card:string)=>rank(card)==='K'&&(suit(card)==='H'||suit(card)==='D');
 export const fullDeck=createDeck().map(card=>card.id);
+let preloadedCards = false;
+/** Pre-warm card faces and back into the browser image cache so flying cards never flash blank on iOS Safari. */
+export function preloadCards(): void {
+  if (preloadedCards || typeof window === 'undefined' || typeof Image === 'undefined') return;
+  preloadedCards = true;
+  for (const code of ['back', ...fullDeck]) {
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = '/images/cards/' + code + '.webp';
+  }
+}
 export function CardImage({code}:{code:string}) {
   const suits:Record<string,string>={S:'spades',H:'hearts',D:'diamonds',C:'clubs'};const names:Record<string,string>={A:'Ace',K:'King',Q:'Queen',J:'Jack'};
-  return <img className="playing-card" src={'/images/cards/'+code.replace("'",'')+'.webp'} alt={code==='back'?'Face-down deck':`${names[rank(code)]||rank(code)} of ${suits[suit(code)]}`} draggable={false}/>;
+  return <img className="playing-card" src={'/images/cards/'+code.replace("'",'')+'.webp'} alt={code==='back'?'Face-down deck':`${names[rank(code)]||rank(code)} of ${suits[suit(code)]}`} draggable={false} decoding="sync"/>;
 }
 export function Fan({codes}:{codes:string[]}) {return <div className="card-fan">{codes.map(code=><CardImage key={code} code={code}/>)}</div>;}
 /**

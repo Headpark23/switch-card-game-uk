@@ -16,6 +16,10 @@
 .switch-app .side-brand,
 .switch-app .side-more { display: none; }
 
+@media (max-width: 639px) {
+  .switch-content.tutorial-page { padding-top: calc(env(safe-area-inset-top, 0px) + 10px); }
+}
+
 
 @media (min-width: 640px) {
   & { background: #f4efe2; }

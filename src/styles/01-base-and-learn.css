@@ -87,7 +87,7 @@
 .lesson-done{margin-top:10px}.lesson .text-link{margin:8px auto 0;font-size:12px}
 
 /* Card finish and movement */
-.playing-card{border-radius:7px;filter:drop-shadow(0 1px 1px #0a28201f) drop-shadow(0 5px 7px #0a282024)}
+.playing-card{border-radius:7px;filter:none;box-shadow:0 1px 1px #0a28201f,0 5px 7px #0a282024}
 .player-hand button .playing-card{transition:transform .18s ease}
 .player-hand button:not(:disabled):hover .playing-card{transform:translateY(-4px)}
 @keyframes card-deal{from{opacity:0;transform:translateY(54px) rotate(-7deg) scale(.82)}to{opacity:1;transform:none}}
@@ -205,7 +205,7 @@
 .game-tutorial .game-actions>span{margin-left:0}
 .game-tutorial .hint-button{min-height:32px;padding:2px 10px;font-size:12px;border-color:#d9cfb7}
 .game-tutorial .player-hand,.game-tutorial .player-hand.dense{container-type:inline-size;display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:0;min-height:170px;padding:12px 8px 8px;overflow:visible}
-.game-tutorial .player-hand button{position:relative;flex:0 0 auto;padding:0;border:0;background:none;border-radius:8px}
+.game-tutorial .player-hand button{position:relative;flex:0 0 auto;padding:0;border:0;background:none;border-radius:8px;-webkit-appearance:none;appearance:none}
 .game-tutorial .player-hand button+button{margin-left:min(6px,calc((100cqw - 16px - 62px*var(--n)) / (var(--n) - 1)))}
 .game-tutorial .player-hand .playing-card,.game-tutorial .player-hand.dense .playing-card{width:62px}
 .game-tutorial .player-hand button.selected{transform:translateY(-8px)}

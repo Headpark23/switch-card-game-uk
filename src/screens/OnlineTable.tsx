@@ -22,7 +22,7 @@ import { readAutoSort, saveAutoSort, SuitBadge, TableToggles, useTablePrefs } fr
 import { BigHandHint, handPerRow } from '../components/BigHandHint';
 import { sortHand } from '../switch/engine/sortHand';
 import { HahaBanner, hahaText, type Haha } from '../components/HahaBanner';
-import { CardImage, CardShower, FeltHeader, rank, suitNames, suitSymbols } from '../components/ui';
+import { CardImage, CardShower, FeltHeader, preloadCards, rank, suitNames, suitSymbols } from '../components/ui';
 import { describe, ordinal } from './TableGame';
 import RealCards from '../components/RealCards';
 
@@ -274,6 +274,8 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
     return () => window.clearTimeout(timer);
   }, [showing, timings]);
 
+  useEffect(() => { preloadCards(); }, []);
+
   // A card in the air travels from the seat that played it to the pile.
   useLayoutEffect(() => {
     const el = flyRef.current;
@@ -290,7 +292,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
     const spin = (mine ? -10 : 12) + (flying.index % 2 ? 5 : -5);
     const animation = el.animate([
       { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(${mine ? 0.85 : 0.5})`, opacity: 0.9 },
-      { transform: `rotate(${(flying.index % 3) * 3 - 3}deg) scale(1)`, opacity: 1 },
+      { transform: 'rotate(-2deg) scale(1)', opacity: 1 },
     ], { duration: timings.flight, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'both' });
     return () => animation.cancel();
   }, [showing?.id, showing?.at, timings.flight]);
@@ -323,7 +325,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
         { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
         { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) rotate(${step.seat === 0 ? 8 : -8}deg) scale(.92)`, opacity: 1, offset: 0.65 },
         { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(.7)`, opacity: 0, offset: 1 },
-      ], { duration: trip, delay: index * stagger, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'backwards' }));
+      ], { duration: trip, delay: index * stagger, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'both' }));
     }
     return () => { animations.forEach((animation) => animation.cancel()); fliers.forEach((flier) => flier.remove()); };
   }, [showing?.id, showing?.at, timings]);
@@ -566,7 +568,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
       <button className="draw-pile" onClick={pickUp} disabled={!yourMove || !!staged.length || missTurn} aria-label={watching ? 'Deck' : missTurn ? 'Pick up unavailable while resolving the eight' : pendingDraw ? `Pick up ${pendingDraw} cards` : legalCards.length ? 'Pick up one card instead of playing' : 'Pick up a card'}><CardImage code="back" />{drawingNow?.penalty && <span key={`count-${showing?.id}`} className="draw-count" aria-hidden="true" data-testid="draw-count" style={{ animationDuration: `${drawingTiming.total}ms` }}>+{drawingNow.count}</span>}<span>{!yourMove ? 'Deck' : missTurn ? 'Eight played' : pendingDraw ? `Pick up ${pendingDraw}` : 'Pick up'}</span></button>
       <div className="discard-pile">
         <span className="pile-wrap" data-testid="discard-pile" data-top={pile[pile.length - 1]} data-order={visible.discardPile.slice(-6).join(' ')}>
-          {pile.map((card, index) => <span key={card + index} className={'pile-card depth-' + (pile.length - 1 - index)}><CardImage code={card} /></span>)}
+          {pile.map((card, index) => <span key={`${visible.discardPile.length - pile.length + index}-${card}`} className={'pile-card depth-' + (pile.length - 1 - index)}><CardImage code={card} /></span>)}
           {visible.flying && <span ref={flyRef} key={`fly-${showing?.id}-${visible.flying.index}`} className="pile-card flying" data-testid="flying-card" data-card={visible.flying.card}><CardImage code={visible.flying.card} /></span>}
         </span>
         <SuitBadge suit={visible.currentSuit} aceKey={visible.announce?.text.startsWith('Ace:') ? `${showing?.id}` : null} />

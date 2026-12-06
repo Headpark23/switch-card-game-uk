@@ -306,15 +306,16 @@
 .think-dots b:nth-child(2){animation-delay:.15s}.think-dots b:nth-child(3){animation-delay:.3s}
 @keyframes think-dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
 /* The pile keeps the last cards visible underneath, so the order they landed in can be read. */
+.table-game .discard-pile{perspective:none}
 .table-game .pile-wrap{position:relative;width:62px;height:88px;display:block}
-.table-game .pile-wrap .pile-card{position:absolute;inset:0;display:grid;place-items:center;animation:none}
+.table-game .pile-wrap .pile-card{position:absolute;inset:0;display:grid;place-items:center;animation:none;-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .table-game .pile-wrap .pile-card .playing-card{width:58px}
 .table-game .pile-card.depth-0{transform:rotate(-2deg);z-index:3}
 .table-game .pile-card.depth-1{transform:translate(-9px,3px) rotate(-11deg);z-index:2;filter:brightness(.93)}
 .table-game .pile-card.depth-2{transform:translate(9px,4px) rotate(8deg);z-index:1;filter:brightness(.86)}
-.table-game .pile-card.flying{z-index:10}
-.table-game .discard-pile .pile-card .playing-card{filter:drop-shadow(0 6px 8px #02150f99)}
-.table-game .discard-pile .pile-card.depth-0 .playing-card{filter:drop-shadow(0 0 8px #ffe19a77) drop-shadow(0 6px 8px #02150f99)}
+.table-game .pile-card.flying{z-index:10;will-change:transform,opacity}
+.table-game .discard-pile .pile-card .playing-card{filter:none;box-shadow:0 6px 8px #02150f99}
+.table-game .discard-pile .pile-card.depth-0 .playing-card{filter:none;box-shadow:0 0 8px #ffe19a77,0 6px 8px #02150f99}
 .table-announce{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:12;pointer-events:none;max-width:calc(100% - 20px);padding:6px 12px;border-radius:999px;background:#fbf6e9;color:var(--green);border:1px solid var(--gold);font-size:12px;font-weight:700;text-align:center;box-shadow:0 6px 16px #02150f55;animation:announce-in .2s ease-out}
 .table-announce.last{background:#7e1d17;color:#fff7ea;border-color:#ffb4a0}
 @keyframes announce-in{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}

@@ -72,7 +72,7 @@ export default function ReplayScreen({ gameId, onBack }: { gameId: string; onBac
         })}
       </div>
       <div className="replay-centre">
-        <span className="replay-pile" data-testid="replay-pile">{frame.pile.map((card, index) => <span key={card + index} className={'pile-card depth-' + (frame.pile.length - 1 - index)}><CardImage code={card} /></span>)}</span>
+        <span className="replay-pile" data-testid="replay-pile">{frame.pile.map((card, index) => <span key={card} className={'pile-card depth-' + (frame.pile.length - 1 - index)}><CardImage code={card} /></span>)}</span>
         <span className="replay-suit">Suit <b className={frame.suit === 'H' || frame.suit === 'D' ? 'red' : ''}>{suitSymbols[frame.suit]} {suitNames[frame.suit]}</b></span>
       </div>
       <p className="replay-line" aria-live="polite" data-testid="replay-line">{frame.line}</p>
