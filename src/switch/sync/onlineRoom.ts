@@ -3,6 +3,42 @@ import type { ComputerLevel } from "../ai/ai";
 import type { TableState } from "../engine/table";
 import { matchLabel, type MatchType, type PlayMode, type SeriesOutcome, type SeriesState } from "../formats/series";
 import type { CardId, Suit } from "../engine/types";
+import type { BusShowdown as EngineBusShowdown, BusState } from "../../stopbus/types";
+import type { BusGame } from "../../stopbus/store";
+
+export type OnlineMode = PlayMode | "bus";
+
+export interface BusRoomShowdown extends EngineBusShowdown {
+  readonly seats: readonly number[];
+}
+
+export interface BusRoomGame extends Omit<BusState, "showdowns"> {
+  readonly showdowns: readonly BusRoomShowdown[];
+}
+
+export interface BusRoomMatch {
+  readonly id: string;
+  readonly type: MatchType;
+  readonly games: number;
+  readonly wins: readonly number[];
+  readonly played: number;
+  readonly winner: number | null;
+}
+
+export interface BusRoomMove {
+  readonly n: number;
+  readonly seat: number;
+  readonly type: "starter" | "draw" | "throw";
+  readonly from?: "deck" | "faceUp";
+  readonly card?: CardId;
+  readonly call?: boolean;
+  readonly auto: boolean;
+  readonly computer: boolean;
+  readonly counts: readonly number[];
+  readonly at: number;
+}
+
+export type BusRoomHistoryEntry = Omit<BusGame, "playerId">;
 
 /**
  * Playing Switch with friends and family over the internet. The server (api/_room.js) owns the game and sends each seat
@@ -48,8 +84,8 @@ export interface RoomResult {
   readonly seats: readonly { readonly name: string; readonly kind: "human" | "computer"; readonly place: number; readonly cardsLeft: number; readonly autoMoves: number }[];
 }
 
-/** What the host chose: the way to play and its settings (Darts sets, Dominoes number). */
-export interface RoomSetup { readonly mode: PlayMode; readonly setsToWin?: number; readonly limit?: number; readonly matchType?: MatchType; readonly games?: number; /** Last One Out: round wins that take the table (absent is one round). */ readonly roundsToWin?: number; /** Computers the host asked for, by name; other empty seats are drawn at random. */ readonly computers?: readonly string[] }
+/** What the host chose: the way to play and its settings (Darts sets, Dominoes number, or Stop the Bus match). */
+export interface RoomSetup { readonly mode: OnlineMode; readonly setsToWin?: number; readonly limit?: number; readonly matchType?: MatchType; readonly games?: number; /** Last One Out: round wins that take the table (absent is one round). */ readonly roundsToWin?: number; /** Computers the host asked for, by name; other empty seats are drawn at random. */ readonly computers?: readonly string[] }
 
 /** A tournament or match at the table. Player ids are "p0", "p1"…; `me` is yours. Its games run side by side. */
 export interface RoomSeries {
@@ -94,7 +130,7 @@ export interface RoomView {
   /** "between": a tournament with no game being played this moment. */
   readonly status: "lobby" | "playing" | "between" | "finished";
   readonly level: ComputerLevel;
-  readonly mode: PlayMode;
+  readonly mode: OnlineMode;
   readonly setup: RoomSetup;
   readonly capacity: number;
   /** The game being shown: yours while you play, else the one you chose to watch, else your last. */
@@ -124,6 +160,11 @@ export interface RoomView {
   readonly result?: RoomResult | null;
   /** Once the game is over every hand is public: the whole game, every seat's cards and what each move picked up. Null while it is being played. */
   readonly replay?: { readonly hands: readonly (readonly CardId[])[]; readonly moves: readonly (Omit<RoomMove, "n" | "computer" | "missedLastCard" | "type" | "chosenSuit"> & { readonly type: "play" | "draw" | "miss" | "spot"; readonly suit?: Suit; readonly drew: readonly CardId[] })[] } | null;
+  /** Stop the Bus online table state (present only when `mode === "bus"`). */
+  readonly busGame?: BusRoomGame;
+  readonly busMatch?: BusRoomMatch | null;
+  readonly busMoves?: readonly BusRoomMove[];
+  readonly busHistory?: readonly BusRoomHistoryEntry[];
 }
 
 /** What anyone holding the code can see before they sit down. */
@@ -132,7 +173,7 @@ export interface RoomSummary {
   readonly status: "lobby" | "playing" | "finished";
   readonly capacity: number;
   readonly level: ComputerLevel;
-  readonly mode: PlayMode;
+  readonly mode: OnlineMode;
   readonly seats: readonly { readonly name: string; readonly kind: "human" | "computer" }[];
   readonly open: boolean;
 }
@@ -181,8 +222,11 @@ export function clearSeat(): void {
 export const ONLINE_MODE_CARDS: Record<PlayMode, string[]> = { single: ["AS", "KH"], match: ["AS", "AH", "AD"], lastout: ["KS", "KH", "KD"], knockout: ["KS", "KC"], group: ["QH", "QD", "JS"], cup: ["10H", "10S"], darts: ["7S", "7H"], dominoes: ["6C", "6D", "6S"] };
 
 /** What each way to play means at a table of friends. Knock Out here is the game-night version (ruling 11). */
-export function onlineModeBlurb(mode: PlayMode, setup?: RoomSetup): string {
+export function onlineModeBlurb(mode: OnlineMode, setup?: RoomSetup): string {
   switch (mode) {
+    case "bus": return (setup?.games ?? 1) === 1
+      ? "Three cards, one suit, 31 is perfect. Highest score after the bus stops wins; ties play off."
+      : `${matchLabel(setup?.matchType, setup?.games)}. Three cards, one suit, 31 is perfect; ties play off.`;
     case "single": return "One game of Switch. First out wins.";
     case "match": return setup?.matchType === "best"
       ? `Best of ${setup.games ?? 3} games: most wins takes it, and it ends as soon as nobody can catch the leader. Level at the end? Play on until someone is ahead.`
@@ -197,7 +241,8 @@ export function onlineModeBlurb(mode: PlayMode, setup?: RoomSetup): string {
 }
 
 /** What a table is called on screen: "Best of 5 games", "First to 3 wins", or the way to play. */
-export function tableName(mode: PlayMode, setup: RoomSetup | undefined, fallback: string): string {
+export function tableName(mode: OnlineMode, setup: RoomSetup | undefined, fallback: string): string {
+  if (mode === "bus") return (setup?.games ?? 1) > 1 ? `Stop the Bus · ${matchLabel(setup?.matchType, setup?.games)}` : "Stop the Bus";
   return mode === "match" ? matchLabel(setup?.matchType, setup?.games) : mode === "lastout" && (setup?.roundsToWin ?? 1) > 1 ? `Last One Out · first to ${setup?.roundsToWin} round wins` : fallback;
 }
 

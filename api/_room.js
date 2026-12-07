@@ -11,8 +11,10 @@
 // spotted, the next game being dealt), then does what it was asked.
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import {
-  applyTableAction, chooseTableAction, createTable, dealTo, isLegalTablePlay, isSeriesOver, MAX_SEATS, ONLINE_MAX_PLAYERS, pendingGames, POWER_START_CHANCE,
-  penaliseMissedLastCard, resultOf, seriesOutcome, startSeries, submitGame, tablePlaces, validateSetup,
+  applyBusAction, applyTableAction, busLegalMoves, busMatchWinner, busNextDealer, chooseBusAction, chooseTableAction,
+  createBus, createTable, dealTo, handScore, isLegalTablePlay, isSeriesOver, MAX_SEATS, ONLINE_MAX_PLAYERS, pendingGames,
+  POWER_START_CHANCE, penaliseMissedLastCard, rememberBusAction, resultOf, seriesOutcome, startSeries, submitGame,
+  tablePlaces, validateSetup,
 } from "./_engine.js";
 import { aimedIds, voiceIds, voicePool } from "../shared/voices.js";
 import { attackOf, cardCandidates, caughtPool, hitPool, momentsOf } from "../shared/cardTalk.js";
@@ -26,8 +28,12 @@ const SUITS = ["S", "H", "D", "C"];
 /** The twelve computers of the Play lobby first, then extras for big tables. */
 const COMPUTER_NAMES = ["John", "Paul", "George", "Ringo", "Ziggy", "Marley", "Bowie", "Madonna", "Prince", "Elton", "Elvis", "Cher", "Freddie", "Dolly", "Stevie", "Adele"];
 /** The ways to play at an online table. Knock Out with friends is "last one out leaves" (ruling 11; owner decision, 14 Nov 2026). */
-export const MODES = Object.freeze(["single", "match", "lastout", "knockout", "cup", "group", "darts", "dominoes"]);
-const MODE_NAMES = { single: "game", match: "match", lastout: "Last One Out", knockout: "Knock Out", cup: "Switch Cup", group: "Group Play", darts: "Darts match", dominoes: "Dominoes match" };
+export const MODES = Object.freeze(["single", "match", "lastout", "knockout", "cup", "group", "darts", "dominoes", "bus"]);
+const MODE_NAMES = { single: "game", match: "match", lastout: "Last One Out", knockout: "Knock Out", cup: "Switch Cup", group: "Group Play", darts: "Darts match", dominoes: "Dominoes match", bus: "Stop the Bus" };
+const BUS_MAX_PLAYERS = 8;
+const BUS_BEST_OF = [3, 5, 7, 9];
+const isBusRoom = (room) => room.setup?.mode === "bus";
+const isBusTable = (table) => table?.kind === "bus";
 /** The most people at one online table (ruling 32). */
 export const MAX_PLAYERS = 16;
 
@@ -114,6 +120,15 @@ function cleanSetup({ mode, setsToWin, limit, matchType, games, roundsToWin, com
   const picked = cleanComputers(computers, capacity);
   const chosen = mode === undefined ? "single" : mode;
   if (!MODES.includes(chosen)) throw new RoomError("That way to play is not recognised.");
+  if (chosen === "bus") {
+    if (capacity > BUS_MAX_PLAYERS) throw new RoomError(`Stop the Bus is for 2 to ${BUS_MAX_PLAYERS} players.`);
+    const count = Number(games ?? 1);
+    if (count === 1) return { mode: "bus", matchType: "best", games: 1, ...picked };
+    const type = matchType === "first" || matchType === "best" ? matchType : null;
+    const valid = type === "first" ? Number.isInteger(count) && count >= 2 && count <= 5 : type === "best" ? BUS_BEST_OF.includes(count) : false;
+    if (!valid) throw new RoomError("Choose a single game, first to 2–5 wins, or best of 3, 5, 7 or 9 games.");
+    return { mode: "bus", matchType: type, games: count, ...picked };
+  }
   if (capacity > ONLINE_MAX_PLAYERS[chosen]) throw new RoomError(chosen === "single" ? `A single game is for up to ${MAX_SEATS} players.` : `${MODE_NAMES[chosen]} is for up to ${ONLINE_MAX_PLAYERS[chosen]} players.`);
   if (chosen === "single") return { mode: "single", ...picked };
   // "Games": first to N wins or best of N. One game is just a single game, played the ordinary way.
@@ -169,7 +184,7 @@ function shuffled(list, random) {
 
 const sid = (index) => `p${index}`;
 const indexOf = (id) => Number(id.slice(1));
-const active = (table) => table.game.status === "playing";
+const active = (table) => (isBusTable(table) ? table.game.phase !== "over" : table.game.status === "playing");
 /** The game a person is playing in right now, if any. A person is only ever in one. */
 const activeTableOf = (room, player) => room.tables.find((table) => active(table) && table.players.includes(player)) ?? null;
 /** The most recent game a person sat in, playing or finished. */
@@ -200,6 +215,20 @@ function dealTable(room, players, now, random, { key = null, title = null, playO
   refreshStatus(room);
 }
 
+/** Deals a fresh Stop the Bus game to everyone at the table. */
+function dealBusTable(room, now, random) {
+  room.gameNo += 1;
+  const players = room.seats.map((_, index) => index);
+  for (const player of players) Object.assign(room.seats[player], { autoStreak: 0, autoTotal: 0 });
+  const game = createBus(players.length, room.busMatch.dealer, random);
+  room.tables.push({
+    id: `t${room.gameNo}`, no: room.gameNo, gameId: `${room.code ?? "room"}-${room.gameNo}`, kind: "bus", key: null, title: null, playOn: false, players,
+    game, memory: null, showdownSeats: [], callScores: {}, startedAt: now, turnAt: now, seq: 0, moves: [], result: null, finishedAt: null,
+  });
+  room.tables = room.tables.filter((table) => active(table) || table.players.some((player) => latestTableOf(room, player) === table));
+  refreshStatus(room);
+}
+
 function refreshStatus(room) {
   if (room.status === "lobby") return;
   if (room.tables.some(active)) room.status = "playing";
@@ -224,6 +253,13 @@ export function startRoom(room, seatIndex, now, random = secureRandom) {
   // Humans and computers are seated in a random order, so the computers are not all in a row.
   room.seats = shuffled([...humans, ...computers], random);
   room.status = "playing";
+  if (isBusRoom(room)) {
+    room.seriesNo = (room.seriesNo ?? 0) + 1;
+    room.busMatch = { id: `${room.code ?? "room"}-bus-${room.seriesNo}`, type: room.setup.matchType ?? "best", games: room.setup.games ?? 1, wins: room.seats.map(() => 0), played: 0, dealer: Math.floor(random() * room.seats.length), winner: null };
+    room.busHistory ??= [];
+    dealBusTable(room, now, random);
+    return;
+  }
   if (room.setup?.mode && room.setup.mode !== "single") beginSeries(room, now, random);
   else dealTable(room, room.seats.map((_, index) => index), now, random);
 }
@@ -284,6 +320,17 @@ function knockedOut(series) {
 /** The host deals again: every waiting game of a tournament now, a new tournament once one is over, or another single game. */
 export function againRoom(room, seatIndex, now, random = secureRandom) {
   if (!room.seats[seatIndex]?.host) throw new RoomError("Only the person who made the table can deal again.", 403);
+  if (isBusRoom(room)) {
+    if (room.tables.some(active)) throw new RoomError("The game is not over yet.", 409);
+    if (!room.busMatch || room.busMatch.winner !== null) {
+      room.seriesNo = (room.seriesNo ?? 0) + 1;
+      room.busMatch = { id: `${room.code ?? "room"}-bus-${room.seriesNo}`, type: room.setup.matchType ?? "best", games: room.setup.games ?? 1, wins: room.seats.map(() => 0), played: 0, dealer: Math.floor(random() * room.seats.length), winner: null };
+    } else {
+      room.busMatch.dealer = busNextDealer(room.busMatch.dealer, room.seats.length);
+    }
+    dealBusTable(room, now, random);
+    return;
+  }
   if (!room.series) {
     if (room.tables.some(active)) throw new RoomError("The game is not over yet.", 409);
     dealTable(room, room.seats.map((_, index) => index), now, random);
@@ -484,12 +531,117 @@ function cleanAction(input) {
   return { type: "play", cards, ...(input.chosenSuit ? { chosenSuit: input.chosenSuit } : {}) };
 }
 
-export function humanMove(room, player, body, now) {
+function finishBusTable(room, table, at) {
+  table.finishedAt = at;
+  table.turnAt = null;
+  const winner = table.game.winner ?? 0;
+  if (room.busMatch) {
+    room.busMatch.wins[winner] = (room.busMatch.wins[winner] ?? 0) + 1;
+    room.busMatch.played += 1;
+    room.busMatch.winner = busMatchWinner(room.busMatch.wins, room.busMatch, room.busMatch.played);
+  }
+  const names = table.players.map((player) => room.seats[player].name);
+  const showdowns = table.game.showdowns.map((showdown, index) => {
+    const seatsIn = table.showdownSeats[index] ?? [];
+    return {
+      seats: seatsIn,
+      names: seatsIn.map((seat) => names[seat]),
+      scores: [...showdown.scores],
+      top: [...showdown.top],
+      caller: showdown.caller,
+      ...(showdown.caller !== null ? { callerName: names[showdown.caller] } : {}),
+    };
+  });
+  room.busHistory ??= [];
+  room.busHistory.push({
+    gameId: table.gameId,
+    playedAt: new Date(at).toISOString(),
+    players: [...table.players],
+    names,
+    level: room.level,
+    winner,
+    matchId: room.busMatch?.id,
+    match: room.busMatch ? { type: room.busMatch.type, games: room.busMatch.games } : { type: "best", games: 1 },
+    callScores: { ...(table.callScores ?? {}) },
+    seconds: Math.max(0, Math.round((at - (table.startedAt ?? at)) / 1000)),
+    showdowns,
+  });
+  if (room.busHistory.length > 80) room.busHistory.splice(0, room.busHistory.length - 80);
+  const winnerName = seatOf(room, table, winner).name;
+  news(room, room.busMatch?.winner !== null && room.busMatch && room.busMatch.games > 1 ? `${winnerName} wins the Stop the Bus match!` : `${winnerName} won the game.`, at);
+  refreshStatus(room);
+}
+
+function cleanBusAction(input) {
+  if (!input || typeof input !== "object") throw new RoomError("Say what you want to play.");
+  if (input.type === "starter") {
+    if (typeof input.card !== "string" || !CARD.test(input.card)) throw new RoomError("That card is not recognised.");
+    return { type: "starter", card: input.card };
+  }
+  if (input.type === "draw") {
+    if (input.from !== "deck" && input.from !== "faceUp") throw new RoomError("Choose the deck or the face-up pile.");
+    return { type: "draw", from: input.from };
+  }
+  if (input.type === "throw") {
+    if (typeof input.card !== "string" || !CARD.test(input.card)) throw new RoomError("That card is not recognised.");
+    return { type: "throw", card: input.card, ...(input.call === true ? { call: true } : {}) };
+  }
+  throw new RoomError("That move is not recognised.");
+}
+
+function sameBusAction(a, b) {
+  if (a.type !== b.type) return false;
+  if (a.type === "draw") return a.from === b.from;
+  if (a.type === "starter") return a.card === b.card;
+  return a.card === b.card && Boolean(a.call) === Boolean(b.call);
+}
+
+function playBusAction(room, table, seat, action, { at, auto }, random = secureRandom) {
+  const before = table.game;
+  const mine = seatOf(room, table, seat);
+  const legal = busLegalMoves(before);
+  if (!legal.some((move) => sameBusAction(move, action))) throw new RoomError("That move is not allowed right now.");
+  table.memory = rememberBusAction(table.memory ?? undefined, before, action);
+  const after = applyBusAction(before, action, random);
+  const publicCard = action.type === "draw"
+    ? (action.from === "faceUp" ? (before.faceUp[before.faceUp.length - 1] ?? null) : null)
+    : action.card;
+  table.seq += 1;
+  table.moves.push({
+    n: table.seq, seat, type: action.type,
+    ...(action.type === "draw" ? { from: action.from } : {}),
+    ...(publicCard ? { card: publicCard } : {}),
+    ...(action.type === "throw" && action.call ? { call: true } : {}),
+    auto: Boolean(auto), computer: mine.kind === "computer",
+    counts: after.hands.map((hand) => hand.length), at,
+  });
+  if (table.moves.length > 40) table.moves.splice(0, table.moves.length - 40);
+  if (action.type === "throw" && action.call) {
+    table.callScores ??= {};
+    table.callScores[seat] = handScore(after.hands[seat]);
+  }
+  const newShowdown = after.showdowns.length > before.showdowns.length;
+  if (newShowdown) {
+    table.showdownSeats ??= [];
+    table.showdownSeats.push([...before.inHand]);
+  }
+  if (mine.kind === "human") { if (auto) { mine.autoStreak += 1; mine.autoTotal += 1; } else mine.autoStreak = 0; }
+  table.game = after;
+  // Give everyone a brief moment to see a tie showdown before the play-off starter fires.
+  table.turnAt = newShowdown && after.phase !== "over" ? at + 4_000 : at;
+  if (after.phase === "over") finishBusTable(room, table, at);
+}
+
+export function humanMove(room, player, body, now, random = secureRandom) {
   const table = activeTableOf(room, player);
   if (!table) throw new RoomError("You are not in a game being played right now.", 409);
   const at = table.players.indexOf(player);
   if (table.game.turn !== at) throw new RoomError("It is not your turn.", 409);
   if (body?.expect !== undefined && body.expect !== table.seq) throw new RoomError("The table has moved on. Look again.", 409);
+  if (isBusTable(table)) {
+    playBusAction(room, table, at, cleanBusAction(body?.action), { at: now, auto: false }, random);
+    return;
+  }
   playAction(room, table, at, cleanAction(body?.action), { at: now, lastCard: body?.lastCard === true, auto: false });
 }
 
@@ -516,7 +668,10 @@ export function react(room, player, id, now) {
 /** When the move at a table is due to be played for its seat, and whether that is a person being covered. */
 function dueFor(room, table) {
   const seat = seatOf(room, table, table.game.turn);
-  if (seat.kind === "computer") return { at: table.turnAt + TIMING.computerMs, auto: false };
+  if (seat.kind === "computer") {
+    const wait = isBusTable(table) && table.game.phase === "throw" ? 700 : TIMING.computerMs;
+    return { at: table.turnAt + wait, auto: false };
+  }
   const wait = seat.autoStreak >= AWAY_AFTER ? TIMING.awayMs : TIMING.autoMs;
   return { at: table.turnAt + TIMING.graceMs + wait, auto: true };
 }
@@ -562,9 +717,11 @@ function nextEvent(room) {
   const consider = (event) => { if (!best || event.at < best.at) best = event; };
   for (const table of room.tables) {
     if (!active(table)) continue;
-    table.players.forEach((player, seat) => {
-      if (spottable(room, table, seat)) consider({ kind: "spot", at: room.seats[player].exposedAt + SPOT_AFTER, table, seat });
-    });
+    if (!isBusTable(table)) {
+      table.players.forEach((player, seat) => {
+        if (spottable(room, table, seat)) consider({ kind: "spot", at: room.seats[player].exposedAt + SPOT_AFTER, table, seat });
+      });
+    }
     const due = dueFor(room, table);
     consider({ kind: "move", at: due.at, auto: due.auto, table });
   }
@@ -588,6 +745,11 @@ export function tick(room, now, random = secureRandom) {
     // A computer seat plays as itself (its personality and tactics). When the computer plays for a person who ran out of
     // time, it plays plainly, with no tactics: it is covering for them, not out to win (owner decision, 14 Nov 2026).
     const mover = seatOf(room, table, table.game.turn);
+    if (isBusTable(table)) {
+      const level = mover.kind === "human" ? "relaxed" : room.level;
+      playBusAction(room, table, table.game.turn, chooseBusAction(table.game, level, random, table.memory ?? undefined), { at: event.at, auto: event.auto }, random);
+      continue;
+    }
     const options = mover.kind === "human" ? { tactics: false } : { personality: mover.name };
     playAction(room, table, table.game.turn, chooseTableAction(table.game, random, room.level, options), { at: event.at, lastCard: true, auto: event.auto });
   }
@@ -624,7 +786,7 @@ function clockFor(room, table, now) {
 function tableSummary(room, table, viewer) {
   return {
     id: table.id, title: table.title, playing: active(table), you: table.players.includes(viewer),
-    players: table.players.map((player, seat) => ({ name: room.seats[player].name, kind: room.seats[player].kind, cards: table.game.hands[seat].length, out: (table.game.out ?? []).includes(seat) })),
+    players: table.players.map((player, seat) => ({ name: room.seats[player].name, kind: room.seats[player].kind, cards: table.game.hands[seat].length, out: isBusTable(table) ? !table.game.inHand.includes(seat) : (table.game.out ?? []).includes(seat) })),
     turn: active(table) ? room.seats[table.players[table.game.turn]].name : null,
     winner: table.game.winner === null || table.game.winner === undefined ? null : room.seats[table.players[table.game.winner]].name,
   };
@@ -680,6 +842,86 @@ export function viewFor(room, viewer, now, watch = null) {
   const game = table.game;
   const back = (length) => Array.from({ length }, () => "back");
   const clock = clockFor(room, table, now);
+  if (isBusTable(table)) {
+    const busHistory = (room.busHistory ?? []).filter((entry) => entry.players.includes(viewer)).map((entry) => {
+      const seatIdx = entry.players.indexOf(viewer);
+      const called = entry.showdowns.some((showdown) => showdown.caller === seatIdx);
+      const caughtOut = entry.showdowns.some((showdown) => showdown.caller === seatIdx && !showdown.top.includes(seatIdx));
+      const held31 = entry.showdowns.some((showdown) => {
+        const pos = showdown.seats.indexOf(seatIdx);
+        return pos >= 0 && showdown.scores[pos] === 31;
+      });
+      const playoffs = entry.showdowns.slice(1).filter((showdown) => showdown.seats.includes(seatIdx)).length;
+      const rivals = entry.names.filter((_, index) => index !== seatIdx);
+      const callScore = entry.callScores?.[seatIdx];
+      return {
+        id: entry.gameId,
+        playedAt: entry.playedAt,
+        opponents: entry.players.length - 1,
+        level: entry.level,
+        won: entry.winner === seatIdx,
+        ...(entry.matchId ? { matchId: entry.matchId } : {}),
+        ...(entry.match ? { match: entry.match } : {}),
+        called,
+        ...(called && callScore !== undefined ? { callScore } : {}),
+        caughtOut,
+        held31,
+        playoffs,
+        rivals,
+        seconds: entry.seconds,
+        showdowns: entry.showdowns.map((showdown) => ({
+          names: [...showdown.names],
+          scores: [...showdown.scores],
+          ...(showdown.callerName ? { callerName: showdown.callerName } : {}),
+        })),
+      };
+    });
+    return {
+      ...base,
+      you: { seat: watching ? null : 0, host: Boolean(room.seats[viewer].host), watching, id: sid(viewer) },
+      table: { id: table.id, title: table.title, gameId: table.gameId, playing: active(table) },
+      gameNo: table.no,
+      seq: table.seq,
+      seats: Array.from({ length: count }, (_, index) => {
+        const seat = seatOf(room, table, seatAt(index));
+        return { name: seat.name, kind: seat.kind, you: !watching && index === 0, host: Boolean(seat.host), away: seat.autoStreak >= AWAY_AFTER, lastCardCalled: false, cards: game.hands[seatAt(index)].length };
+      }),
+      busGame: {
+        seats: count,
+        hands: Array.from({ length: count }, (_, index) => (index === 0 && !watching ? [...game.hands[seatAt(0)]] : back(game.hands[seatAt(index)].length))),
+        deck: back(game.deck.length),
+        faceUp: [...game.faceUp],
+        dealer: turned(game.dealer),
+        turn: turned(game.turn),
+        phase: game.phase,
+        inHand: game.inHand.map(turned),
+        hadTurn: rotated(game.hadTurn),
+        caller: turned(game.caller),
+        finalTurns: game.finalTurns.map(turned),
+        playoff: game.playoff,
+        showdowns: game.showdowns.map((showdown, index) => ({
+          scores: [...showdown.scores],
+          hands: showdown.hands.map((hand) => [...hand]),
+          top: showdown.top.map(turned),
+          caller: turned(showdown.caller),
+          seats: (table.showdownSeats?.[index] ?? []).map(turned),
+        })),
+        winner: turned(game.winner),
+      },
+      busMatch: room.busMatch ? {
+        id: room.busMatch.id,
+        type: room.busMatch.type,
+        games: room.busMatch.games,
+        wins: rotated(room.busMatch.wins),
+        played: room.busMatch.played,
+        winner: turned(room.busMatch.winner),
+      } : null,
+      busMoves: table.moves.map((move) => ({ ...move, seat: turned(move.seat), counts: rotated(move.counts) })),
+      busHistory,
+      clock: clock ? { ...clock, seat: turned(clock.seat) } : null,
+      reactions: reactionsFor(shift, count, table.players),
+    };
+  }
   return {
     ...base,
     you: { seat: watching ? null : 0, host: Boolean(room.seats[viewer].host), watching, id: sid(viewer) },
@@ -817,7 +1059,7 @@ async function route(request, store, now, random, observe) {
     if (room.status !== "lobby") tick(room, now - TIMING.leniencyMs, random);
     if (op === "start") startRoom(room, seatIndex, now, random);
     else if (op === "again") againRoom(room, seatIndex, now, random);
-    else if (op === "move") humanMove(room, seatIndex, body, now);
+    else if (op === "move") humanMove(room, seatIndex, body, now, random);
     else if (op === "call") callLastCard(room, seatIndex);
     else if (op === "missed") reportMissedLastCard(room, seatIndex, now);
     else if (op === "react") react(room, seatIndex, body.id, now);

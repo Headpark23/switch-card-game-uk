@@ -25,12 +25,13 @@ import { HahaBanner, hahaText, type Haha } from '../components/HahaBanner';
 import { CardImage, CardShower, FeltHeader, preloadCards, rank, suitNames, suitSymbols } from '../components/ui';
 import { describe, ordinal } from './TableGame';
 import RealCards from '../components/RealCards';
+import OnlineBusTable from './OnlineBusTable';
 
 type Showing = { id: number; before: TableState; after: TableState; action: GameAction; steps: Step[]; at: number; line: string };
 
 const reduced = () => { try { return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false; } catch { return false; } };
 const pickups = (state: TableState) => (state.pendingPenalty && state.pendingPenalty.kind !== 'miss-turn' ? state.pendingPenalty.cards : 0);
-const modeName = (view: RoomView) => view.mode === 'match' ? 'Match' : modeInfo(view.mode).name;
+const modeName = (view: RoomView) => (view.mode === 'bus' ? 'Stop the Bus' : view.mode === 'match' ? 'Match' : modeInfo(view.mode).name);
 
 type Props = { onLeave: () => void; onOpenCards: () => void; onStartNight: () => void; onReplay?: (gameId: string) => void };
 
@@ -48,6 +49,7 @@ export default function OnlineTable({ onLeave, onOpenCards, onStartNight, onRepl
   if (!view) return <section className="friends-table" role="status"><FeltHeader compact title="Taking your seat." intro={`Table ${seat.code}…`} cards={['AS', 'KH']} /></section>;
   if (view.status === 'lobby') return <WaitingRoom view={view} room={room} onLeave={() => { clearSeat(); onLeave(); }} />;
   const leave = () => { clearSeat(); onLeave(); };
+  if (view.mode === 'bus' && view.busGame) return <><NewsToasts view={view} /><OnlineBusTable key={view.gameNo} view={view} room={room} onExit={onLeave} onLeave={leave} /></>;
   if (!view.game) return <><NewsToasts view={view} /><Board view={view} room={room} onWatch={setWatch} onLeave={leave} /></>;
   return <><NewsToasts view={view} /><Game key={view.gameNo} view={view} room={room} onExit={onLeave} onLeave={leave} onOpenCards={onOpenCards} onStartNight={onStartNight} onReplay={onReplay} onWatch={setWatch} /></>;
 }
@@ -80,7 +82,8 @@ function useOnlineRecord(view: RoomView | null) {
   // The server keeps every game you played, so one that ended while this phone was closed is still saved.
   const latest = view?.history.at(-1)?.gameId ?? null;
   useEffect(() => {
-    if (!view) return;
+    if (!view || view.mode === 'bus') return;
+    const mode = view.mode;
     for (const entry of view.history) {
       if (logged.current.has(entry.gameId)) continue;
       logged.current.add(entry.gameId);
@@ -90,9 +93,9 @@ function useOnlineRecord(view: RoomView | null) {
         id: entry.gameId, opponents: entry.seats.length - 1, level: view.level, won: entry.winner === 0, place: entry.seats[0].place, moves: entry.moves, ...(seconds !== undefined ? { seconds } : {}),
         rivals: entry.seats.slice(1).map((seat) => ({ name: seat.name, place: seat.place, ...(seat.kind === 'human' ? { human: true } : {}) })),
         online: { code: view.code, humans, autoMoves: entry.seats[0].autoMoves },
-        ...(entry.seriesId ? { mode: view.mode, seriesId: entry.seriesId } : {}),
+        ...(entry.seriesId ? { mode, seriesId: entry.seriesId } : {}),
       });
-      logOnlineNight({ gameId: entry.gameId, code: view.code, mode: view.mode, finishedAt: entry.finishedAt, seats: entry.seats });
+      logOnlineNight({ gameId: entry.gameId, code: view.code, mode, finishedAt: entry.finishedAt, seats: entry.seats });
     }
   }, [latest, view?.history.length]);
   const result = view?.result ?? null;
@@ -120,7 +123,7 @@ function WaitingRoom({ view, room, onLeave }: { view: RoomView; room: Room; onLe
   const host = view.seats.find((entry) => entry.host)?.name ?? 'Someone';
   const people = view.seats.filter((entry) => entry.kind === 'human');
   const free = view.capacity - view.seats.length;
-  const what = view.mode === 'single' ? 'a game of Switch' : view.mode === 'match' ? `a game of Switch: ${tableName(view.mode, view.setup, 'Match').toLowerCase()}` : `a game of Switch: ${modeName(view)}`;
+  const what = view.mode === 'bus' ? ((view.setup.games ?? 1) > 1 ? `Stop the Bus: ${tableName(view.mode, view.setup, 'Stop the Bus')}` : 'a game of Stop the Bus') : view.mode === 'single' ? 'a game of Switch' : view.mode === 'match' ? `a game of Switch: ${tableName(view.mode, view.setup, 'Match').toLowerCase()}` : `a game of Switch: ${modeName(view)}`;
   const invite = tableInvite(view.code, host, what);
 
   async function share() {
@@ -137,7 +140,7 @@ function WaitingRoom({ view, room, onLeave }: { view: RoomView; room: Room; onLe
   }
 
   return <section className="friends-table waiting-room" aria-labelledby="waiting-title">
-    <FeltHeader compact id="waiting-title" title={view.you.host ? 'Your table is ready.' : `You are at ${host}’s table.`} intro="Share the code. When everyone is here, the host deals." cards={['QH', 'KS']} />
+    <FeltHeader compact id="waiting-title" title={view.you.host ? 'Your table is ready.' : `You are at ${host}’s table.`} intro="Share the code. When everyone is here, the host deals." cards={view.mode === 'bus' ? ['AS', 'KS', 'QS'] : ['QH', 'KS']} />
     <div className="table-code" aria-label={`Table code ${view.code.split('').join(' ')}`}><small>Table code</small><b data-testid="table-code">{view.code}</b></div>
     <p className="table-mode" data-testid="table-mode"><strong>{tableName(view.mode, view.setup, modeName(view))}</strong>{view.setup.setsToWin ? ` · first to ${view.setup.setsToWin} sets` : ''}{view.setup.limit ? ` · first to ${view.setup.limit} loses` : ''}<span>{onlineModeBlurb(view.mode, view.setup)}</span></p>
     <button className="secondary share-button" onClick={share}><ShareNetwork size={18} weight="bold" />Invite friends</button>

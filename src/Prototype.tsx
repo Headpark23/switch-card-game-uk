@@ -107,6 +107,7 @@ export default function Prototype() {
   /** Where the Stop the Bus rules page goes back to: the Stop the Bus tab, or Home when opened from Home. */
   const [busRulesBack, setBusRulesBack] = useState<'BusLobby' | 'Learn'>('BusLobby');
   const [inviteCode, setInviteCode] = useState(urlTable);
+  const [friendsGame, setFriendsGame] = useState<'switch' | 'bus'>('switch');
   const [nightCode, setNightCode] = useState(urlNight);
   const [page, setPage] = useState<Page>(bus ? 'Bus' : urlNight ? 'Watch' : urlTable ? 'Friends' : urlClub ? 'Club' : 'Learn');
   const [selected, setSelected] = useState<(typeof powers)[number] | null>(null);
@@ -215,7 +216,7 @@ export default function Prototype() {
     else openMe('overview');
   };
   const openReplay = (id: string) => { setReplayOf({ id, back: page }); go('Replay'); };
-  const section = SECTION[page];
+  const section: Tab = (page === 'Friends' || page === 'Online') && friendsGame === 'bus' ? 'Bus' : SECTION[page];
   const learnBackLabel = learnBack === 'Rules' ? 'Learn the rules' : 'Home';
 
   return <div className="switch-app" onFocusCapture={resetDeviceScroll} data-section={section}>
@@ -262,11 +263,11 @@ export default function Prototype() {
           <Suspense fallback={<Loading />}>
             {page === 'Score' && <SwitchScorekeeper section="score" onBack={() => go('Learn')} backLabel="Home" initialView={scoreView} onView={(v) => { if (v === 'score' || v === 'history') setScoreView(v); }} onQuick={() => go('Quick')} onModes={() => go('Modes')} />}
             {page === 'Club' && <ClubScreen key={shownClubTick} startMode={clubMode} onBack={() => go('Learn')} backLabel="Home" initialView={clubView} onView={setClubView} />}
-            {page === 'Play' && <PlayLobby onDeal={dealMeIn} onStartSeries={startSeriesPlay} onResume={resumeTable} onMe={() => openMe('overview')} onLearn={openRules} onFriends={() => go(loadSeat() ? 'Online' : 'Friends')} />}
-            {page === 'Friends' && <FriendsTable key={inviteCode} initialCode={inviteCode} onOpenCode={openCode} onBack={() => { setInviteCode(''); go('Play'); }} onSeated={() => { setInviteCode(''); go('Online'); }} />}
-            {page === 'Online' && <OnlineTable onLeave={() => go('Play')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} onReplay={openReplay} />}
+            {page === 'Play' && <PlayLobby onDeal={dealMeIn} onStartSeries={startSeriesPlay} onResume={resumeTable} onMe={() => openMe('overview')} onLearn={openRules} onFriends={() => { setFriendsGame('switch'); go(loadSeat() ? 'Online' : 'Friends'); }} />}
+            {page === 'Friends' && <FriendsTable key={`${inviteCode}-${friendsGame}`} initialCode={inviteCode} initialGame={friendsGame} onOpenCode={openCode} onBack={() => { setInviteCode(''); go(friendsGame === 'bus' ? 'BusLobby' : 'Play'); }} onSeated={() => { setInviteCode(''); go('Online'); }} />}
+            {page === 'Online' && <OnlineTable onLeave={() => go(friendsGame === 'bus' ? 'BusLobby' : 'Play')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} onReplay={openReplay} />}
             {page === 'Table' && <TableGame key={table.deal} opponents={table.opponents} level={table.level} resume={table.resume ? readActiveTable() : null} seatNames={table.resume ? undefined : table.names} onExit={() => go('Play')} onChange={() => go('Play')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} onReplay={openReplay} />}
-            {page === 'BusLobby' && <BusLobby onStart={startBus} onRules={openBusRules} />}
+            {page === 'BusLobby' && <BusLobby onStart={startBus} onRules={openBusRules} onFriends={() => { setFriendsGame('bus'); go(loadSeat() ? 'Online' : 'Friends'); }} />}
             {page === 'Bus' && bus && <BusTable key={bus.run} setup={bus.setup} onExit={() => go('BusLobby')} onRules={() => setBusTableRules(true)} />}
             {page === 'BusRules' && <BusRules backLabel={busRulesBack === 'Learn' ? 'Home' : 'Stop the Bus'} onBack={() => go(busRulesBack)} onPlay={openBusLobby} />}
             {page === 'Series' && seriesRun && <SeriesPlay key={seriesRun.run} setup={seriesRun.setup} onTable={setSeriesAtTable} onExit={() => go('Play')} onChange={() => go('Play')} onMe={() => openMe('overview')} onOpenCards={() => go('Cards')} onStartNight={() => go('Quick')} />}

@@ -4,3 +4,7 @@ export { applyTableAction, createTable, dealTo, isLegalTablePlay, MAX_SEATS, ope
 export { chooseTableAction } from "../src/switch/ai/tableAi";
 export { rankOf } from "../src/switch/engine/cards";
 export { isSeriesOver, ONLINE_MAX_PLAYERS, pendingGames, resultOf, seriesOutcome, startSeries, submitGame, validateSetup } from "../src/switch/formats/series";
+export { applyBusAction, busLegalMoves, createBus } from "../src/stopbus/rules";
+export { chooseBusAction, rememberBusAction } from "../src/stopbus/ai";
+export { handScore } from "../src/stopbus/score";
+export { matchWinner as busMatchWinner, nextDealer as busNextDealer } from "../src/stopbus/match";

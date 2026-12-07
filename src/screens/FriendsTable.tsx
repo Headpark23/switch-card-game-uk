@@ -3,7 +3,7 @@ import { ArrowRight, CaretLeft, Check, Shuffle, UsersThree } from '@phosphor-ico
 import { KeyboardInput, useKeyboard } from '../mobile';
 import { LEVEL_NAMES, type ComputerLevel } from '../switch/ai/ai';
 import { PERSONALITIES } from '../switch/ai/computerTactics';
-import { cleanTableCode, clearSeat, createTable, joinTable, loadSeat, lookupTable, saveSeat, type RoomSummary } from '../switch/sync/onlineRoom';
+import { cleanTableCode, clearSeat, createTable, joinTable, loadSeat, lookupTable, saveSeat, type OnlineMode, type RoomSummary } from '../switch/sync/onlineRoom';
 import { readClub } from '../switch/store/clubStore';
 import { getMeId } from '../switch/store/computerLog';
 import { getProfiles } from '../switch/store/profiles';
@@ -30,6 +30,8 @@ function rememberedName(): string {
 type Props = {
   /** A code from an invitation link or typed in; opens the join form already filled in. */
   initialCode?: string;
+  /** Which game the table is being opened for: Switch (from Play) or Stop the Bus (from the Bus tab). */
+  initialGame?: 'switch' | 'bus';
   onBack: () => void;
   /** A seat has been taken: go and sit at the table. */
   onSeated: () => void;
@@ -41,13 +43,14 @@ type Props = {
 const BIG_NIGHTS = [8, 10, 12, 14, 16];
 
 /** PLAY WITH FRIENDS: start a private table or join one with a code. Computers fill any empty seats. */
-export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpenCode }: Props) {
+export default function FriendsTable({ initialCode = '', initialGame = 'switch', onBack, onSeated, onOpenCode }: Props) {
   const keyboard = useKeyboard();
+  const isBus = initialGame === 'bus';
   const [view, setView] = useState<'menu' | 'create' | 'join'>(initialCode ? 'join' : 'menu');
   const [name, setName] = useState(rememberedName);
   const [seats, setSeats] = useState(4);
   const [level, setLevel] = useState<ComputerLevel>('standard');
-  const [mode, setMode] = useState<PlayMode>('match');
+  const [mode, setMode] = useState<OnlineMode>(isBus ? 'bus' : 'match');
   const [matchType, setMatchType] = useState<MatchType>('first');
   const [games, setGames] = useState<number>(1);
   const pickMatchType = (next: MatchType) => { setMatchType(next); setGames((current) => (next === 'best' ? (current === 2 ? 3 : MATCH_BEST_OF.includes(current as never) ? current : 3) : MATCH_FIRST_TO.includes(current as never) ? current : Math.min(5, Math.ceil(current / 2)))); };
@@ -59,9 +62,9 @@ export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpe
   /** Guests take the other seats, so the computers can fill at most all but two (you and one friend). */
   const maxPicks = Math.max(0, seats - 2);
   const picked = picks.slice(0, maxPicks);
-  const fewest = modeInfo(mode).minPlayers;
-  const most = ONLINE_MAX_PLAYERS[mode];
-  const pickMode = (next: PlayMode) => { setMode(next); setSeats((current) => Math.min(ONLINE_MAX_PLAYERS[next], Math.max(current, modeInfo(next).minPlayers))); };
+  const fewest = mode === 'bus' ? 2 : modeInfo(mode).minPlayers;
+  const most = mode === 'bus' ? 8 : ONLINE_MAX_PLAYERS[mode];
+  const pickMode = (next: OnlineMode) => { setMode(next); const min = next === 'bus' ? 2 : modeInfo(next).minPlayers; const max = next === 'bus' ? 8 : ONLINE_MAX_PLAYERS[next]; setSeats((current) => Math.min(max, Math.max(current, min))); };
   const [code, setCode] = useState(readCode(initialCode).code.slice(0, 6));
   const [found, setFound] = useState<RoomSummary | null>(null);
   const [busy, setBusy] = useState(false);
@@ -93,7 +96,7 @@ export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpe
     if (!cleanName || busy) return;
     keyboard.hide(); setBusy(true); setProblem(''); remember();
     try {
-      const made = await createTable(cleanName, seats, level, { mode, ...(picked.length ? { computers: picked } : {}), ...(mode === 'match' ? { matchType, games } : {}), ...(mode === 'darts' ? { setsToWin } : {}), ...(mode === 'lastout' && roundsToWin > 1 ? { roundsToWin } : {}), ...(mode === 'dominoes' ? { limit } : {}) });
+      const made = await createTable(cleanName, seats, level, { mode, ...(picked.length ? { computers: picked } : {}), ...(mode === 'match' || mode === 'bus' ? { matchType: games === 1 ? 'best' : matchType, games } : {}), ...(mode === 'darts' ? { setsToWin } : {}), ...(mode === 'lastout' && roundsToWin > 1 ? { roundsToWin } : {}), ...(mode === 'dominoes' ? { limit } : {}) });
       saveSeat({ code: made.code, token: made.token, name: cleanName });
       onSeated();
     } catch (reason) { setProblem(reason instanceof Error ? reason.message : 'Could not start the table.'); }
@@ -115,8 +118,8 @@ export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpe
     <KeyboardInput aria-label="Your name at the table" placeholder="Your name" value={name} maxLength={20} onChange={(event) => setName(event.target.value)} /></label>;
 
   return <section className="friends-table" aria-labelledby="friends-title">
-    <button className="text-link back-link" onClick={view === 'menu' ? onBack : () => { keyboard.hide(); setView('menu'); setProblem(''); }}><CaretLeft size={15} weight="bold" />{view === 'menu' ? 'Play' : 'Play with friends'}</button>
-    <FeltHeader compact id="friends-title" title="Play with friends." intro="A private table for your family and friends, anywhere. No accounts. Computers fill any empty seats. Every game counts towards your record." cards={['QH', 'KS']} />
+    <button className="text-link back-link" onClick={view === 'menu' ? onBack : () => { keyboard.hide(); setView('menu'); setProblem(''); }}><CaretLeft size={15} weight="bold" />{view === 'menu' ? (isBus ? 'Stop the Bus' : 'Play') : 'Play with friends'}</button>
+    <FeltHeader compact id="friends-title" title={isBus ? 'Stop the Bus with friends.' : 'Play with friends.'} intro={isBus ? 'A private Stop the Bus table for 2 to 8 players. No accounts. Computers fill any empty seats.' : 'A private table for your family and friends, anywhere. No accounts. Computers fill any empty seats. Every game counts towards your record.'} cards={isBus ? ['AS', 'KS', 'QS'] : ['QH', 'KS']} />
 
     {view === 'menu' && <div className="friends-menu">
       {kept && <button className="resume-card" onClick={onSeated}><span className="resume-dot" aria-hidden="true" /><span><strong>Back to your table</strong><small>Code {kept.code} · sitting as {kept.name}</small></span><ArrowRight size={17} /></button>}
@@ -127,21 +130,25 @@ export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpe
 
     {view === 'create' && <div className="friends-form">
       {nameField}
-      <div className="lobby-group" role="group" aria-label="Way to play">
+      {!isBus && <div className="lobby-group" role="group" aria-label="Way to play">
         <h2>What are we playing?</h2>
-        <div className="mode-grid">{ONLINE_MODES.map((entry) => <button key={entry.id} aria-label={entry.name} aria-describedby={`online-mode-blurb-${entry.id}`} aria-pressed={mode === entry.id} className={mode === entry.id ? 'active' : ''} onClick={() => pickMode(entry.id)}><MiniFan codes={ONLINE_MODE_CARDS[entry.id]} /><span className="mode-text"><b>{entry.name}</b><small id={`online-mode-blurb-${entry.id}`}>{entry.blurb}</small></span></button>)}</div>
-        <div className="mode-detail" data-testid="online-mode-detail" aria-live="polite">
-          <h3>How {modeInfo(mode).name} plays</h3>
-          <p className="mode-short" data-testid="online-mode-note">{onlineModeBlurb(mode, { mode, matchType, games, roundsToWin })}</p>
-          {modeInfo(mode).how.map((line, index) => <p key={index}>{line}</p>)}
-          <p className="mode-scoring"><strong>Scoring.</strong> {modeInfo(mode).scoring}</p>
+        <div className="mode-grid">
+          {ONLINE_MODES.map((entry) => <button key={entry.id} aria-label={entry.name} aria-describedby={`online-mode-blurb-${entry.id}`} aria-pressed={mode === entry.id} className={mode === entry.id ? 'active' : ''} onClick={() => pickMode(entry.id)}><MiniFan codes={ONLINE_MODE_CARDS[entry.id]} /><span className="mode-text"><b>{entry.name}</b><small id={`online-mode-blurb-${entry.id}`}>{entry.blurb}</small></span></button>)}
+          <button aria-label="Stop the Bus" aria-describedby="online-mode-blurb-bus" aria-pressed={mode === 'bus'} className={mode === 'bus' ? 'active' : ''} onClick={() => pickMode('bus')}><MiniFan codes={['AS', 'KS', 'QS']} /><span className="mode-text"><b>Stop the Bus</b><small id="online-mode-blurb-bus">3 cards, one suit, 31 is perfect</small></span></button>
         </div>
-      </div>
-      {mode === 'match' && <div className="lobby-group" role="group" aria-label="How many games">
+        <div className="mode-detail" data-testid="online-mode-detail" aria-live="polite">
+          <h3>How {mode === 'bus' ? 'Stop the Bus' : modeInfo(mode).name} plays</h3>
+          <p className="mode-short" data-testid="online-mode-note">{onlineModeBlurb(mode, { mode, matchType, games, roundsToWin })}</p>
+          {mode === 'bus'
+            ? <><p>Everyone gets three cards (the dealer gets four and puts one face up). Draw from the deck or face-up pile and throw one card each turn.</p><p className="mode-scoring"><strong>Scoring.</strong> Best single-suit total (Ace 11, picture/10 is 10). Call Stop the Bus on 21+ once everyone has had a turn; ties play off.</p></>
+            : <>{modeInfo(mode).how.map((line, index) => <p key={index}>{line}</p>)}<p className="mode-scoring"><strong>Scoring.</strong> {modeInfo(mode).scoring}</p></>}
+        </div>
+      </div>}
+      {(mode === 'match' || mode === 'bus') && <div className="lobby-group" role="group" aria-label="How many games">
         <h2>How many games?</h2>
         <div className="seg two compact">{([['first', 'First to'], ['best', 'Best of']] as const).map(([id, label]) => <button key={id} aria-pressed={matchType === id} className={matchType === id ? 'active' : ''} onClick={() => pickMatchType(id)}><b>{label}</b></button>)}</div>
         <div className="seg five compact">{(matchType === 'best' ? MATCH_BEST_OF : MATCH_FIRST_TO).map((count) => <button key={count} aria-pressed={games === count} className={games === count ? 'active' : ''} onClick={() => setGames(count)} aria-label={`${matchType === 'best' ? 'Best of' : 'First to'} ${count}`}><b>{count}</b></button>)}</div>
-        <p className="lobby-note" data-testid="match-note">{matchLabel(matchType, games)}.{games === 1 ? ' One game of Switch: first out wins.' : matchType === 'best' ? ' Most wins takes it, and it stops as soon as nobody can catch the leader.' : ' Every game is ordinary Switch.'}</p>
+        <p className="lobby-note" data-testid="match-note">{matchLabel(matchType, games)}.{games === 1 ? (mode === 'bus' ? ' One game of Stop the Bus: highest score wins, ties play off.' : ' One game of Switch: first out wins.') : matchType === 'best' ? ' Most wins takes it, and it stops as soon as nobody can catch the leader.' : mode === 'bus' ? ' Every game has one winner; ties play off.' : ' Every game is ordinary Switch.'}</p>
       </div>}
       {mode === 'lastout' && <div className="lobby-group" role="group" aria-label="Rounds to win">
         <h2>How many rounds?</h2>
@@ -159,9 +166,13 @@ export default function FriendsTable({ initialCode = '', onBack, onSeated, onOpe
       </div>}
       <div className="lobby-group" role="group" aria-label="Seats at the table">
         <h2>How many seats?</h2>
-        <div className="seg five">{[2, 3, 4, 5, 6].map((count) => <button key={count} aria-pressed={seats === count} className={seats === count ? 'active' : ''} disabled={count < fewest} onClick={() => setSeats(count)} aria-label={`${count} seats`}><b>{count}</b></button>)}</div>
-        {most > 6 && <><p className="seat-row-label">Bigger nights</p><div className={`seg compact ${BIG_NIGHTS.filter((count) => count <= most).length === 5 ? 'five' : 'trio'}`}>{BIG_NIGHTS.filter((count) => count <= most).map((count) => <button key={count} aria-pressed={seats === count} className={seats === count ? 'active' : ''} onClick={() => setSeats(count)} aria-label={`${count} seats`}><b>{count}</b></button>)}</div></>}
-        <p className="lobby-note">{fewest > 2 ? `${modeInfo(mode).name} needs at least ${fewest} seats. ` : ''}{most > 6 ? `Up to ${most}: the games are played at the same time, on tables of up to 6. ` : 'Up to 6, everyone in one game. '}Your guests take seats as they join. Any seat still empty when you start is played by a computer.</p>
+        {mode === 'bus'
+          ? <div className="seg seven">{[2, 3, 4, 5, 6, 7, 8].map((count) => <button key={count} aria-pressed={seats === count} className={seats === count ? 'active' : ''} onClick={() => setSeats(count)} aria-label={`${count} seats`}><b>{count}</b></button>)}</div>
+          : <>
+            <div className="seg five">{[2, 3, 4, 5, 6].map((count) => <button key={count} aria-pressed={seats === count} className={seats === count ? 'active' : ''} disabled={count < fewest} onClick={() => setSeats(count)} aria-label={`${count} seats`}><b>{count}</b></button>)}</div>
+            {most > 6 && <><p className="seat-row-label">Bigger nights</p><div className={`seg compact ${BIG_NIGHTS.filter((count) => count <= most).length === 5 ? 'five' : 'trio'}`}>{BIG_NIGHTS.filter((count) => count <= most).map((count) => <button key={count} aria-pressed={seats === count} className={seats === count ? 'active' : ''} onClick={() => setSeats(count)} aria-label={`${count} seats`}><b>{count}</b></button>)}</div></>}
+          </>}
+        <p className="lobby-note">{mode === 'bus' ? '2 to 8 players, all at one table with one deck. ' : `${fewest > 2 ? `${modeInfo(mode).name} needs at least ${fewest} seats. ` : ''}${most > 6 ? `Up to ${most}: the games are played at the same time, on tables of up to 6. ` : 'Up to 6, everyone in one game. '}`}Your guests take seats as they join. Any seat still empty when you start is played by a computer.</p>
       </div>
       <div className="lobby-group" role="group" aria-label="Computers at the table">
         <h2>Which computers fill empty seats?</h2>
