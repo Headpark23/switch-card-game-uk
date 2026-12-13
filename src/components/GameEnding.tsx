@@ -2,7 +2,7 @@ import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { cardIdLabel } from '../switch/engine/cards';
 import type { TableState } from '../switch/engine/table';
 import type { CardId } from '../switch/engine/types';
-import { CardImage, rank } from './ui';
+import { CardImage, OpponentPortrait, rank } from './ui';
 
 /**
  * How a game ended, shown before the results (owner decision, 16 Nov 2026): who went out and with what, why you lost,
@@ -34,7 +34,7 @@ export function GameEnding({ game, names, played, watching = false, onContinue }
       <div className="end-played" aria-label="The winning play">{last.map((card) => <CardImage key={card} code={card} />)}</div>
       {why.length > 0 && <div className="end-why" data-testid="end-why"><strong>Why you lost</strong>{why.map((line) => <p key={line}>{line}</p>)}</div>}
       <h2 className="end-heading">{order.every((seat) => seat === 0 || hidden(game.hands[seat])) ? 'Cards left in each hand' : 'What everyone was holding'}</h2>
-      <ul className="end-hands" aria-label="Cards left in each hand">{order.map((seat) => <li key={seat} className={seat === 0 && !watching ? 'me' : ''}><b>{seat === 0 && !watching ? 'You' : names[seat]}</b><span>{game.hands[seat].length === 0 ? 'Out' : `${game.hands[seat].length} left`}</span>{!hidden(game.hands[seat]) && <div>{game.hands[seat].map((card) => <CardImage key={card} code={card} />)}</div>}</li>)}</ul>
+      <ul className="end-hands" aria-label="Cards left in each hand">{order.map((seat) => <li key={seat} className={seat === 0 && !watching ? 'me' : ''}><b className="end-who">{seat > 0 && <OpponentPortrait name={names[seat]} size="sm" />}{seat === 0 && !watching ? 'You' : names[seat]}</b><span>{game.hands[seat].length === 0 ? 'Out' : `${game.hands[seat].length} left`}</span>{!hidden(game.hands[seat]) && <div>{game.hands[seat].map((card) => <CardImage key={card} code={card} />)}</div>}</li>)}</ul>
       <button className="primary" data-testid="end-continue" onClick={onContinue}>See the results <ArrowRight size={18} /></button>
     </div>
   </section>;

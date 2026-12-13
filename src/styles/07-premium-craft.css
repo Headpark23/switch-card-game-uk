@@ -1846,3 +1846,152 @@ button.home-club-card:hover {
   box-shadow: 0 6px 14px -6px rgba(10, 38, 28, .28);
   flex: none;
 }
+
+
+/* ==========================================================================
+   10. UPGRADE #6: BESPOKE TABLE FELT THEMES & UNIVERSAL PORTRAIT POLISH
+   ========================================================================== */
+
+/* Keep Stop the Bus hero subtitle clear of the fanned Spades */
+@media (min-width: 640px) {
+  .bus-lobby .felt-header .felt-header-text {
+    padding-right: 42% !important;
+    max-width: 100%;
+  }
+}
+
+/* Portrait layout alignment in chips, lobby table, game ending, and replay */
+.bus-picks button {
+  padding: 4px 12px 4px 5px;
+  gap: 6px;
+}
+.bus-picks button .opp-portrait.sm {
+  width: 24px;
+  height: 24px;
+}
+.lobby-seat .opp-portrait.sm {
+  width: 34px;
+  height: 34px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, .55);
+}
+.end-who,
+.replay-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Table Felt Swatch Picker in Me > Settings */
+.felt-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
+  max-width: 460px;
+}
+.felt-picker button {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 10px 6px 9px;
+  border-radius: 14px;
+  border: 1.5px solid #dcd0b3;
+  background: linear-gradient(180deg, #fffefb, #f8f0dc);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 6px -4px rgba(10, 38, 28, .18);
+  transition: transform .16s, border-color .16s, box-shadow .16s, background .16s;
+}
+.felt-picker button .felt-swatch {
+  display: block;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--brass-bright);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, .42), 0 4px 10px -4px rgba(0, 0, 0, .45);
+}
+.felt-picker button span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.15;
+  text-align: center;
+}
+.felt-picker button.active {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, #116246 0%, #053527 100%);
+  border-color: var(--brass-bright);
+  box-shadow: inset 0 1px 0 rgba(246, 226, 171, .34), 0 8px 18px -8px rgba(4, 45, 32, .68);
+}
+.felt-picker button.active span { color: #f6e2ab; }
+.felt-picker button:hover { transform: translateY(-2px); border-color: var(--brass); filter: none; }
+
+/* Theme: Claret Velvet (Savile Row Burgundy) */
+.switch-app[data-felt='burgundy']:has(.game-tutorial) .switch-scroll,
+.switch-app[data-felt='burgundy']:has(.game-tutorial) .mobile-scroll,
+.switch-app[data-felt='burgundy']:has(.game-tutorial) .mobile-scroll-content {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse 95% 60% at 50% 24%, #4f131a 0%, #2b080d 55%, #160306 100%) !important;
+}
+.switch-app[data-felt='burgundy'] .game-table,
+.switch-app[data-felt='burgundy'] .lobby-table,
+.switch-app[data-felt='burgundy'] .replay-table {
+  background-image:
+    var(--baize-medallion),
+    radial-gradient(ellipse 68% 66% at 50% 42%, rgba(146, 36, 44, .78) 0%, rgba(92, 19, 26, .84) 50%, rgba(44, 8, 12, .94) 88%, rgba(24, 4, 7, .98) 100%),
+    url('/images/textures/baize-weave.webp') !important;
+}
+.switch-app[data-felt='burgundy'] .table-game .your-seat,
+.switch-app[data-felt='burgundy'] .bus-table .your-seat,
+.switch-app[data-felt='burgundy'] .table-game .seat {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, rgba(66, 16, 22, .94) 0%, rgba(30, 7, 10, .98) 100%);
+}
+
+/* Theme: Midnight Club (Royal Navy) */
+.switch-app[data-felt='navy']:has(.game-tutorial) .switch-scroll,
+.switch-app[data-felt='navy']:has(.game-tutorial) .mobile-scroll,
+.switch-app[data-felt='navy']:has(.game-tutorial) .mobile-scroll-content {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse 95% 60% at 50% 24%, #132d52 0%, #09172e 55%, #040b18 100%) !important;
+}
+.switch-app[data-felt='navy'] .game-table,
+.switch-app[data-felt='navy'] .lobby-table,
+.switch-app[data-felt='navy'] .replay-table {
+  background-image:
+    var(--baize-medallion),
+    radial-gradient(ellipse 68% 66% at 50% 42%, rgba(34, 78, 128, .78) 0%, rgba(18, 44, 78, .84) 50%, rgba(8, 21, 42, .94) 88%, rgba(4, 11, 24, .98) 100%),
+    url('/images/textures/baize-weave.webp') !important;
+}
+.switch-app[data-felt='navy'] .table-game .your-seat,
+.switch-app[data-felt='navy'] .bus-table .your-seat,
+.switch-app[data-felt='navy'] .table-game .seat {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, rgba(18, 42, 74, .94) 0%, rgba(8, 20, 38, .98) 100%);
+}
+
+/* Theme: Obsidian Gold (High-Roller Charcoal) */
+.switch-app[data-felt='obsidian']:has(.game-tutorial) .switch-scroll,
+.switch-app[data-felt='obsidian']:has(.game-tutorial) .mobile-scroll,
+.switch-app[data-felt='obsidian']:has(.game-tutorial) .mobile-scroll-content {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse 95% 60% at 50% 24%, #262c29 0%, #131715 55%, #090b0a 100%) !important;
+}
+.switch-app[data-felt='obsidian'] .game-table,
+.switch-app[data-felt='obsidian'] .lobby-table,
+.switch-app[data-felt='obsidian'] .replay-table {
+  background-image:
+    var(--baize-medallion),
+    radial-gradient(ellipse 68% 66% at 50% 42%, rgba(62, 68, 64, .76) 0%, rgba(34, 38, 36, .84) 50%, rgba(17, 20, 18, .94) 88%, rgba(9, 11, 10, .98) 100%),
+    url('/images/textures/baize-weave.webp') !important;
+}
+.switch-app[data-felt='obsidian'] .table-game .your-seat,
+.switch-app[data-felt='obsidian'] .bus-table .your-seat,
+.switch-app[data-felt='obsidian'] .table-game .seat {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, rgba(36, 40, 38, .94) 0%, rgba(16, 18, 17, .98) 100%);
+}

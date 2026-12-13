@@ -114,7 +114,7 @@ export default function PlayLobby({ onDeal, onStartSeries, onResume, onMe, onLea
     </div>
 
     <div className="lobby-table" aria-label="Your table">
-      <div className={`lobby-seats seats-${choice.opponents}`} aria-hidden="true">{Array.from({ length: choice.opponents }, (_, index) => <span key={index} className="lobby-seat"><CardImage code="back" /><i>{choice.picks[index] ?? '?'}</i></span>)}</div>
+      <div className={`lobby-seats seats-${choice.opponents}`} aria-hidden="true">{Array.from({ length: choice.opponents }, (_, index) => <span key={index} className="lobby-seat">{choice.picks[index] ? <OpponentPortrait name={choice.picks[index]} size="sm" /> : <CardImage code="back" />}<i>{choice.picks[index] ?? '?'}</i></span>)}</div>
       <div className="lobby-you" aria-hidden="true"><span>You</span></div>
     </div>
 

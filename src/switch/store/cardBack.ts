@@ -41,3 +41,41 @@ export function useCardBack(): CardBackId {
   }, []);
   return back;
 }
+
+
+export type TableFeltId = 'emerald' | 'burgundy' | 'navy' | 'obsidian';
+
+export const TABLE_FELTS: readonly { id: TableFeltId; name: string; swatch: string }[] = [
+  { id: 'emerald', name: 'Mayfair Emerald', swatch: 'radial-gradient(circle at 35% 30%, #1e845d, #063827)' },
+  { id: 'burgundy', name: 'Claret Velvet', swatch: 'radial-gradient(circle at 35% 30%, #8c2329, #3b0b10)' },
+  { id: 'navy', name: 'Midnight Club', swatch: 'radial-gradient(circle at 35% 30%, #244a75, #0a1b33)' },
+  { id: 'obsidian', name: 'Obsidian Gold', swatch: 'radial-gradient(circle at 35% 30%, #3a403d, #121514)' },
+];
+
+const FELT_KEY = 'switchTableFelt';
+const FELT_EVENT = 'switch-table-felt-change';
+
+export function readTableFelt(): TableFeltId {
+  try {
+    const raw = window.localStorage.getItem(FELT_KEY);
+    if (raw && TABLE_FELTS.some((entry) => entry.id === raw)) return raw as TableFeltId;
+  } catch { /* private mode */ }
+  return 'emerald';
+}
+
+export function saveTableFelt(id: TableFeltId): void {
+  try {
+    window.localStorage.setItem(FELT_KEY, id);
+    window.dispatchEvent(new CustomEvent(FELT_EVENT, { detail: id }));
+  } catch { /* ignore */ }
+}
+
+export function useTableFelt(): TableFeltId {
+  const [felt, setFelt] = useState<TableFeltId>(() => readTableFelt());
+  useEffect(() => {
+    const onChange = () => setFelt(readTableFelt());
+    window.addEventListener(FELT_EVENT, onChange);
+    return () => window.removeEventListener(FELT_EVENT, onChange);
+  }, []);
+  return felt;
+}

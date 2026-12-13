@@ -22,7 +22,7 @@ import { readAutoSort, saveAutoSort, SuitBadge, TableToggles, useTablePrefs } fr
 import { BigHandHint, handPerRow } from '../components/BigHandHint';
 import { sortHand } from '../switch/engine/sortHand';
 import { HahaBanner, hahaText, type Haha } from '../components/HahaBanner';
-import { CardImage, CardShower, FeltHeader, preloadCards, rank, suitNames, suitSymbols } from '../components/ui';
+import { CardImage, CardShower, FeltHeader, OpponentPortrait, preloadCards, rank, suitNames, suitSymbols } from '../components/ui';
 import { describe, ordinal } from './TableGame';
 import RealCards from '../components/RealCards';
 import OnlineBusTable from './OnlineBusTable';
@@ -559,7 +559,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
         const info = view.seats[seatIndex];
         const out = outList.includes(seatIndex);
         return <div role="listitem" key={seatIndex} data-seat={seatIndex} className={'seat' + (active ? ' turn' : '') + (game.dealer === seatIndex ? ' dealer' : '') + (info.kind === 'human' ? ' person' : '')} aria-label={`${name} has ${count} card${count === 1 ? '' : 's'}${game.dealer === seatIndex ? ', dealer' : ''}${active ? ', playing now' : ''}`}>
-          <span className="seat-name">{name}{game.dealer === seatIndex && <i className="dealer-pip" title="Dealer">D</i>}</span>
+          <span className="seat-name"><OpponentPortrait name={name} size="sm" />{name}{game.dealer === seatIndex && <i className="dealer-pip" title="Dealer">D</i>}</span>
           <span className="seat-fan" aria-hidden="true">{Array.from({ length: Math.min(5, count) }, (_, i) => <CardImage code="back" key={i} />)}</span>
           <strong className={count === 1 ? 'last' : ''}>{out ? 'Out' : `${count} card${count === 1 ? '' : 's'}`}</strong>{ouchFor(seatIndex)}
           <span className="seat-state" aria-hidden="true">{out ? `Out: ${ordinal(outList.indexOf(seatIndex) + 1)}` : info.away ? 'Away' : active ? 'Playing' : count === 1 ? 'Last card' : info.kind === 'human' ? 'Friend' : ' '}</span>

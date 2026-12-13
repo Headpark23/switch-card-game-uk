@@ -3,7 +3,7 @@ import { ArrowCounterClockwise, CaretLeft, ChatCircleText, FastForward, Pause, P
 import { getReplay, replayFrames, type ReplayReaction } from '../switch/store/gameReplay';
 import { cardIdLabel } from '../switch/engine/cards';
 import { reactionOf } from '../switch/stats/reactions';
-import { CardImage, FeltHeader, suitNames, suitSymbols } from '../components/ui';
+import { CardImage, FeltHeader, OpponentPortrait, suitNames, suitSymbols } from '../components/ui';
 import { ReactionFace } from '../components/ReactionSticker';
 import { Bubble } from '../components/tableTalk';
 
@@ -64,7 +64,7 @@ export default function ReplayScreen({ gameId, onBack }: { gameId: string; onBac
           const bubble = bubbleBySeat.get(seat);
           const moving = frame.event?.k === 'm' && frame.event.seat === seat;
           return <div key={seat} role="listitem" className={'replay-seat' + (moving ? ' moving' : '') + (count === 0 ? ' out' : '') + (done && winner === seat ? ' winner' : '')} aria-label={`${name}: ${count} card${count === 1 ? '' : 's'}`}>
-            <strong>{name}</strong>
+            <strong className="replay-who"><OpponentPortrait name={name} size="sm" />{name}</strong>
             <span className="replay-count">{count === 0 ? 'Out' : count}</span>
             <span className="replay-bar" aria-hidden="true"><i style={{ width: `${Math.min(100, (count / peak) * 100)}%` }} /></span>
             {bubble && <Bubble key={bubble.n} n={bubble.n} id={bubble.reaction.id} name={name} />}
@@ -85,7 +85,7 @@ export default function ReplayScreen({ gameId, onBack }: { gameId: string; onBac
           const hand = frame.hands![seat] ?? [];
           const moving = frame.event?.k === 'm' && frame.event.seat === seat;
           return <div key={seat} role="listitem" className={'replay-hand' + (moving ? ' moving' : '') + (hand.length === 0 ? ' out' : '')} data-seat={seat} aria-label={`${name}'s hand: ${hand.length === 0 ? 'no cards' : hand.map((card) => cardIdLabel(card)).join(', ')}`}>
-            <strong>{name}</strong>
+            <strong className="replay-who"><OpponentPortrait name={name} size="sm" />{name}</strong>
             <span className="rh-cards">{hand.length === 0
               ? <em>Out</em>
               : hand.map((card) => <span key={card} className={'rh-card' + (moving && frame.drew.includes(card) ? ' fresh' : '')} data-card={card}><CardImage code={card} /></span>)}</span>

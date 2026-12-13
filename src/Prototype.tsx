@@ -18,6 +18,7 @@ import NightReminder from './components/NightReminder';
 import { BottomSheet, MobileScroll, useKeyboard, useKeyboardInsets } from './mobile';
 import type { powers } from './services/content';
 import { Fan, powerPrintFor } from './components/ui';
+import { useTableFelt } from './switch/store/cardBack';
 import { enableOffline } from './services/offline';
 import { trackOpen, trackView } from './switch/stats/telemetry';
 import { InstallBanner } from './components/InstallButton';
@@ -217,9 +218,10 @@ export default function Prototype() {
   };
   const openReplay = (id: string) => { setReplayOf({ id, back: page }); go('Replay'); };
   const section: Tab = (page === 'Friends' || page === 'Online') && friendsGame === 'bus' ? 'Bus' : SECTION[page];
+  const tableFelt = useTableFelt();
   const learnBackLabel = learnBack === 'Rules' ? 'Learn the rules' : 'Home';
 
-  return <div className="switch-app" onFocusCapture={resetDeviceScroll} data-section={section}>
+  return <div className="switch-app" onFocusCapture={resetDeviceScroll} data-section={section} data-felt={tableFelt}>
     <a className="skip-link" href="#main-content" onClick={(event) => { event.preventDefault(); document.getElementById('main-content')?.focus(); }}>Skip to content</a>
     {!isKeyboardVisible && <nav className="bottom-tabs v2" aria-label="Main navigation" style={{ bottom: bottomInset, ['--nav-extend' as string]: `${bottomInset}px` }}>
       <button className="side-brand" onClick={() => openTab('Home')} aria-label="Switch home"><Club weight="fill" size={26} /><span><b>SWITCH</b><i>Your game-night club</i></span></button>

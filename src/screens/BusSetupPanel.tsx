@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BookOpen, Bus, Check, Shuffle } from '@phosphor-icons/react';
+import { OpponentPortrait } from '../components/ui';
 import { LEVEL_NAMES, type ComputerLevel } from '../switch/ai/ai';
 import { chooseComputers, COMPUTER_NAMES_IN_ORDER, MATCH_BEST_OF, MATCH_FIRST_TO, matchCountFor, matchLabel } from '../switch/formats/series';
 import type { BusSetup } from './BusTable';
@@ -87,7 +88,7 @@ export default function BusSetupPanel({ onStart, onRules }: Props) {
       <div className="pick-actions"><button aria-pressed={choice.picks.length === 0} className={choice.picks.length === 0 ? 'active' : ''} onClick={() => set({ picks: [] })}><Shuffle size={16} weight="bold" />Pick at random</button></div>
       <div className="bus-picks" role="group" aria-label="Choose specific computers">{COMPUTER_NAMES_IN_ORDER.map((name) => {
         const picked = choice.picks.includes(name);
-        return <button key={name} aria-pressed={picked} disabled={!picked && left === 0} className={picked ? 'active' : ''} aria-label={`${picked ? 'Remove' : 'Pick'} ${name}`} onClick={() => set({ picks: picked ? choice.picks.filter((entry) => entry !== name) : [...choice.picks, name] })}>{picked && <Check size={13} weight="bold" />}{name}</button>;
+        return <button key={name} aria-pressed={picked} disabled={!picked && left === 0} className={picked ? 'active' : ''} aria-label={`${picked ? 'Remove' : 'Pick'} ${name}`} onClick={() => set({ picks: picked ? choice.picks.filter((entry) => entry !== name) : [...choice.picks, name] })}><OpponentPortrait name={name} size="sm" />{picked && <Check size={13} weight="bold" />}{name}</button>;
       })}</div>
     </div>
 
