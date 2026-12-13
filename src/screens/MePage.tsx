@@ -86,7 +86,7 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, on
       {onBack && <button className="text-link back-link" onClick={onBack}><CaretLeft size={15} weight="bold" />Home</button>}
       <FeltHeader id="me-title" title="Who are you?" intro="Pick a name so your badges and passport follow you." cards={['KH', 'AS']} />
       {profiles.length > 0 && <div className="saved-players" aria-label="Saved players"><span>Already playing? Pick your name</span><div className="player-tokens">{profiles.map((profile) => <button key={profile.id} data-colour={profile.colour} onClick={() => apply((current) => claimMe(current, profile.id))}>{profile.name}</button>)}</div></div>}
-      <label className="target-field"><span>Or type your name</span><KeyboardInput aria-label="Your name" value={draft} placeholder="Your name" onChange={(event) => setDraft(event.target.value)} /></label>
+      <label className="target-field"><span>{profiles.length > 0 ? 'Or type your name' : 'Your name'}</span><KeyboardInput aria-label="Your name" value={draft} placeholder="Your name" onChange={(event) => setDraft(event.target.value)} /></label>
       {error && <p className="score-error" role="alert">{error}</p>}
       <button className="primary" disabled={!draft.trim()} onClick={() => {
         // Typing a registered player's name is not a way to become them: they pick their name from the list above instead.
