@@ -16,7 +16,7 @@ import { getComputerGames, getMeId, summariseComputerGames } from '../switch/sto
 import { readClub } from '../switch/store/clubStore';
 import { loadSeat } from '../switch/sync/onlineRoom';
 import { ROUND_CHOICES, roundsLabel, roundsNote, chooseComputers, COMPUTER_MODES, COMPUTER_NAMES_IN_ORDER, MAX_COMPUTERS, MATCH_BEST_OF, MATCH_FIRST_TO, matchCountFor, matchLabel, modeInfo, validateSetup, type MatchType, type PlayMode, type SeriesSetup } from '../switch/formats/series';
-import { CardImage, FeltHeader, MiniFan } from '../components/ui';
+import { CardImage, FeltHeader, MiniFan, OpponentPortrait } from '../components/ui';
 import { deriveLegends } from '../components/LegendsCard';
 
 const LEVELS: readonly { id: ComputerLevel; name: string; note: string }[] = [
@@ -172,7 +172,7 @@ export default function PlayLobby({ onDeal, onStartSeries, onResume, onMe, onLea
           const picked = choice.picks.includes(personality.name);
           const full = !picked && choice.picks.length >= choice.opponents;
           return <li key={personality.id}><button aria-pressed={picked} disabled={full} className={picked ? 'active' : ''} aria-label={`${picked ? 'Remove' : 'Pick'} ${personality.name}`} onClick={() => set({ picks: picked ? choice.picks.filter((name) => name !== personality.name) : [...choice.picks, personality.name] })}>
-            <span className="personality-top"><strong>{personality.name}</strong><em>{personality.title}</em>{picked && <Check size={16} weight="bold" className="picked-tick" />}</span>
+            <span className="personality-top"><OpponentPortrait name={personality.name} size="md" /><strong>{personality.name}</strong><em>{personality.title}</em>{picked && <Check size={16} weight="bold" className="picked-tick" />}</span>
             <span>{personality.blurb}</span>
             <small>{leansOn(choice.level, personality.id)}</small>
           </button></li>;

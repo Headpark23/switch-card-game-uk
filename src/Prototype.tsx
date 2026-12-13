@@ -17,7 +17,7 @@ import WatchNight from './screens/WatchNight';
 import NightReminder from './components/NightReminder';
 import { BottomSheet, MobileScroll, useKeyboard, useKeyboardInsets } from './mobile';
 import type { powers } from './services/content';
-import { Fan } from './components/ui';
+import { Fan, powerPrintFor } from './components/ui';
 import { enableOffline } from './services/offline';
 import { trackOpen, trackView } from './switch/stats/telemetry';
 import { InstallBanner } from './components/InstallButton';
@@ -292,7 +292,12 @@ export default function Prototype() {
       {busTableRules && <div className="bus-rules in-sheet"><Suspense fallback={<Loading />}><BusRulesSteps /></Suspense><button className="primary" onClick={() => setBusTableRules(false)}>Back to the table</button></div>}
     </BottomSheet>
     <BottomSheet open={!!selected} onOpenChange={(open) => { if (!open) setSelected(null); }} title={selected?.name || 'Card rule'}>
-      {selected && <div className="rule-sheet"><Fan codes={selected.cards} /><p className="rule-lead">{selected.short}</p><p>{selected.text}</p><div className="exception"><strong>At the table</strong><p>{selected.extra}</p></div><button className="primary" onClick={() => setSelected(null)}>Got it <CheckCircle size={19} /></button></div>}
+      {selected && <div className="rule-sheet">
+        <div className="rule-sheet-visual">
+          {powerPrintFor(selected.name) && <img className="power-coaster" src={powerPrintFor(selected.name)!} alt="" aria-hidden="true" draggable={false} decoding="async" />}
+          <Fan codes={selected.cards} />
+        </div>
+        <p className="rule-lead">{selected.short}</p><p>{selected.text}</p><div className="exception"><strong>At the table</strong><p>{selected.extra}</p></div><button className="primary" onClick={() => setSelected(null)}>Got it <CheckCircle size={19} /></button></div>}
     </BottomSheet>
   </div>;
 }

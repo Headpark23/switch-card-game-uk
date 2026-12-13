@@ -13,7 +13,7 @@ import { getComputerGames, getMeId, summariseComputerGames } from '../switch/sto
 import { readClub } from '../switch/store/clubStore';
 import { drawTiming, LAST_CARD_GRACE_MS, paceIsHuman, planTurn, REDUCED, SPEED_NAMES, SPEEDS, stepDuration, visibleAt, withThinkingFloor, type Speed, type Step } from '../switch/stats/presentation';
 import { clearActiveTable, newTableGameId, readSpeed, saveActiveTable, saveSpeed, type ActiveTable } from '../switch/store/activeTable';
-import { CardImage, CardShower, preloadCards, rank, suit, suitNames, suitSymbols } from '../components/ui';
+import { CardImage, CardShower, OpponentPortrait, preloadCards, rank, suit, suitNames, suitSymbols } from '../components/ui';
 import RealCards from '../components/RealCards';
 import type { PlayMode } from '../switch/formats/series';
 import { sortHand } from '../switch/engine/sortHand';
@@ -565,7 +565,7 @@ export default function TableGame({ opponents, level, resume = null, seatNames, 
         const count = visible.handCounts[seat];
         const active = visible.active === seat;
         return <div role="listitem" key={name} data-seat={seat} className={'seat' + (active ? ' turn' : '') + (game.dealer === seat ? ' dealer' : '')} aria-label={`${name} has ${count} card${count === 1 ? '' : 's'}${game.dealer === seat ? ', dealer' : ''}${active ? ', playing now' : ''}`}>
-          <span className="seat-name">{name}{game.dealer === seat && <i className="dealer-pip" title="Dealer">D</i>}</span>
+          <span className="seat-name"><OpponentPortrait name={name} size="sm" />{name}{game.dealer === seat && <i className="dealer-pip" title="Dealer">D</i>}</span>
           <span className="seat-fan" aria-hidden="true">{Array.from({ length: Math.min(5, count) }, (_, i) => <CardImage code="back" key={i} />)}</span>
           <strong className={count === 1 ? 'last' : ''}>{outAfter.includes(seat) ? 'Out' : `${count} card${count === 1 ? '' : 's'}`}</strong>{ouchFor(seat)}
           <span className="seat-state" aria-hidden="true">{outAfter.includes(seat) ? `Out: ${ordinal(outAfter.indexOf(seat) + 1)}` : active ? (visible.thinking ? <><i className="think-dots"><b /><b /><b /></i>Choosing</> : 'Playing') : count === 1 ? 'Last card' : ' '}</span>

@@ -31,6 +31,7 @@ import HistoryPanel, { type HistoryCategory, type HistoryEntry } from '../compon
 import { LegendsCard } from '../components/LegendsCard';
 import BusStatsCard, { BusGameSheet } from '../components/BusStatsCard';
 import { getBusGames, type BusGame } from '../stopbus/store';
+import { CARD_BACKS, saveCardBack, useCardBack } from '../switch/store/cardBack';
 import { readAutoSort, saveAutoSort } from '../components/tablePrefs';
 
 type Section = 'overview' | 'history' | 'computer' | 'badges' | 'passport' | 'trophies' | 'settings';
@@ -61,6 +62,7 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, on
   const [gpsAutoOn, setGpsAutoOn] = useState(gpsAutoStampEnabled);
   const [gpsTick, setGpsTick] = useState(0);
   const [spicyOn, setSpicyOn] = useState(spicyTalk);
+  const cardBack = useCardBack();
   const [speed, setSpeed] = useState<Speed>(readSpeed);
   const [filter, setFilter] = useState<HistoryCategory>('all');
   const [draft, setDraft] = useState('');
@@ -250,6 +252,8 @@ export default function MePage({ onPlay, onClub, onPrivacy, onReplay, onBack, on
       <AccountPanel />
       <h3>Playing the computer</h3>
       <div className="seg three compact" role="group" aria-label="Computer pace">{(['quick', 'natural', 'relaxed'] as const).map((id) => <button key={id} aria-pressed={speed === id} className={speed === id ? 'active' : ''} onClick={() => { setSpeed(id); saveSpeed(id); }}><b>{SPEED_NAMES[id]}</b></button>)}</div>
+      <h3>Card deck back</h3>
+      <div className="deck-back-picker" role="group" aria-label="Choose card back">{CARD_BACKS.map((entry) => <button key={entry.id} type="button" className={cardBack === entry.id ? 'active' : ''} aria-pressed={cardBack === entry.id} onClick={() => saveCardBack(entry.id)}><img src={entry.src} alt="" aria-hidden="true" draggable={false} /><span>{entry.name}</span></button>)}</div>
       <button className="secondary setting-toggle" role="switch" aria-checked={soundOn} onClick={() => { const next = !soundOn; setFeedbackEnabled(next); setSoundOn(next); }}>Sounds and vibration: {soundOn ? 'on' : 'off'}</button>
       <button className="secondary setting-toggle" role="switch" aria-checked={autoSortOn} data-testid="autosort-setting" onClick={() => { const next = !autoSortOn; saveAutoSort(next); setAutoSortOn(next); }}>Always keep hand sorted: {autoSortOn ? 'on' : 'off'}</button>
       <button className="secondary setting-toggle" role="switch" aria-checked={gpsAutoOn} data-testid="gps-passport-setting" onClick={() => { const next = !gpsAutoOn; setGpsAutoStamp(next); setGpsAutoOn(next); }}>Auto-stamp passport with GPS: {gpsAutoOn ? 'on' : 'off'}</button>

@@ -14,7 +14,7 @@ import { matchWinner, nextDealer, type BusMatch } from '../stopbus/match';
 import { addBusGame, type BusGame } from '../stopbus/store';
 import type { BusAction, BusShowdown, BusState, CardId } from '../stopbus/types';
 import { cue } from '../services/feedback';
-import { CardImage, CardShower, suitNames } from '../components/ui';
+import { CardImage, CardShower, OpponentPortrait, suitNames } from '../components/ui';
 import { BottomSheet } from '../mobile';
 
 export interface BusSetup {
@@ -363,7 +363,7 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
         const turn = !held && active === seat && playing;
         const state = !playing ? 'Sitting out' : caller === seat ? 'Called the bus!' : turn && !landing ? 'Choosing' : caller !== null && game.finalTurns.includes(seat) ? 'Last turn' : '';
         return <div role="listitem" key={name} data-seat={seat} className={'seat bus-seat' + (turn ? ' turn' : '') + (caller === seat ? ' caller' : '') + (playing ? '' : ' out')} aria-label={`${name}${game.dealer === seat ? ', dealer' : ''}${state ? `, ${state.toLowerCase()}` : ''}`}>
-          <span className="seat-name">{name}{game.dealer === seat && <i className="dealer-pip" title="Dealer">D</i>}</span>
+          <span className="seat-name"><OpponentPortrait name={name} size="sm" />{name}{game.dealer === seat && <i className="dealer-pip" title="Dealer">D</i>}</span>
           <span className="seat-fan" aria-hidden="true">{Array.from({ length: count }, (_, i) => <CardImage code="back" key={i} />)}</span>
           <span className="seat-state" aria-hidden="true">{turn && state === 'Choosing' ? <><i className="think-dots"><b /><b /><b /></i>Choosing</> : state || ' '}</span>
         </div>;

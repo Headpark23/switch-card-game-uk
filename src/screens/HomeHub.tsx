@@ -105,8 +105,11 @@ export default function HomeHub(props: Props) {
   const dailyProg = loadDailyProgress();
   const dailySolved = dailyProg.solvedDates.includes(daily.dateKey);
 
+  const hour = new Date().getHours();
+  const evening = hour >= 18 || hour < 6;
+
   return <>
-    <section className="home-hub v2" aria-labelledby="home-greeting">
+    <section className={'home-hub v2' + (evening ? ' evening' : '')} aria-labelledby="home-greeting">
       <div className="home-brand"><span className="home-mark"><Club weight="fill" />SWITCH</span><span className="home-tagline">Your game-night club</span></div>
       <h1 id="home-greeting">{greeting(new Date())}{me ? `, ${me.name}` : ''}.</h1>
       <p className="home-sub">{fresh ? 'Deal a game, keep score at the table, and watch your club grow.' : activeNight || activeTable ? 'Pick up where you left off, or start something new.' : 'What’s on the table tonight?'}</p>

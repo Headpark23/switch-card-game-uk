@@ -80,7 +80,13 @@ export function PlayerCabinet({ extensions, profileId }: { extensions: Extension
   const mine = nights.filter((night) => night.place && night.players.some((player) => player.id === profile.id || player.name.toLowerCase() === profile.name.toLowerCase()));
   return <div className="cabinet">
     <TrophySheet pick={pick} onClose={() => setPick(null)} />
-    <h3>Trophy cabinet</h3>
+    <div className="trophy-showcase">
+      <img src="/images/trophy-cup.webp" alt="" aria-hidden="true" draggable={false} decoding="async" />
+      <div>
+        <h3>Trophy cabinet</h3>
+        <p>{room.trophies.length ? `${room.trophies.length} club ${room.trophies.length === 1 ? 'cup' : 'cups'} on the shelf.` : 'Win a saved game night to claim your first club cup.'}</p>
+      </div>
+    </div>
     <div className="tier-ladder" aria-label="Trophies by tier">{TROPHY_TIERS.map(({ tier, name }) => <button type="button" key={tier} className={room.tierCounts[tier] ? 'has' : 'none'} aria-label={`${name}: ${room.tierCounts[tier]} won. Show details`} onClick={() => setPick({ kind: 'tier', tier, count: room.tierCounts[tier] })}><TrophyArt tier={tier} size={48} /><b>{room.tierCounts[tier]}</b><small>{name}</small></button>)}</div>
     {room.trophies.length === 0
       ? <p className="history-empty">No trophies yet. Win a saved night to put the first one on the shelf. Tap a cup to see how it is won.</p>
