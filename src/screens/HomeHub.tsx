@@ -13,6 +13,7 @@ import { getHistory } from '../switch/store/history';
 import { getProfiles, resolveHistoryPlayerId } from '../switch/store/profiles';
 import { powers } from '../services/content';
 import { Fan, MiniFan } from '../components/ui';
+import { ROOM_VIBES, saveRoomVibe, useRoomVibe } from '../switch/store/cardBack';
 
 const FORMAT_NAMES: Record<string, string> = { 'head-to-head': 'One v One', domino: 'Dominoes', darts: 'Darts', league: 'Group Play', knockout: 'Last One Out', cup: 'Switch Cup' };
 const LEVEL_NAMES: Record<string, string> = { relaxed: 'Easy', standard: 'Medium', sharp: 'Hard' };
@@ -107,6 +108,7 @@ export default function HomeHub(props: Props) {
 
   const hour = new Date().getHours();
   const evening = hour >= 18 || hour < 6;
+  const roomVibe = useRoomVibe();
 
   return <>
     <section className={'home-hub v2' + (evening ? ' evening' : '')} aria-labelledby="home-greeting">
@@ -124,6 +126,10 @@ export default function HomeHub(props: Props) {
         <button className="home-tile" onClick={props.onScore}><TileIndex suit="♣" /><strong>Keep score</strong><small>Real cards, real table</small></button>
         <button className="home-tile" onClick={props.onClub}><TileIndex suit="♠" /><strong>My club</strong><small>Stats, seasons, trophies</small></button>
         <button className="home-tile red" onClick={props.onAchievements}><TileIndex suit="♦" /><strong>Achievements</strong><small>Badges and passport</small></button>
+      </div>
+      <div className="home-vibes" role="group" aria-label="Tonight's room vibe">
+        <span className="home-vibes-label">Tonight’s vibe</span>
+        <div className="home-vibes-row">{ROOM_VIBES.map((entry) => <button key={entry.id} type="button" className={roomVibe === entry.id ? 'active' : ''} aria-pressed={roomVibe === entry.id} onClick={() => saveRoomVibe(entry.id)}><i style={{ background: entry.swatch }} aria-hidden="true" /><span>{entry.name}</span></button>)}</div>
       </div>
     </section>
 

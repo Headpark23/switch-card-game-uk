@@ -79,3 +79,42 @@ export function useTableFelt(): TableFeltId {
   }, []);
   return felt;
 }
+
+
+export type RoomVibeId = 'classic' | 'family' | 'party' | 'festive' | 'vice';
+
+export const ROOM_VIBES: readonly { id: RoomVibeId; name: string; swatch: string }[] = [
+  { id: 'classic', name: 'Mayfair Club', swatch: 'radial-gradient(circle at 35% 30%, #1a7250, #041c13)' },
+  { id: 'family', name: 'Family Night', swatch: 'radial-gradient(circle at 35% 30%, #e09f46, #592e14)' },
+  { id: 'party', name: 'Party Night', swatch: 'radial-gradient(circle at 35% 30%, #f05d6c, #2d1445)' },
+  { id: 'festive', name: 'Festive Night', swatch: 'radial-gradient(circle at 35% 30%, #d43c32, #0d3a24)' },
+  { id: 'vice', name: 'Vice Neon', swatch: 'linear-gradient(140deg, #ff4fb0 0%, #ff8a4c 46%, #18e0ff 100%)' },
+];
+
+const VIBE_KEY = 'switchRoomVibe';
+const VIBE_EVENT = 'switch-room-vibe-change';
+
+export function readRoomVibe(): RoomVibeId {
+  try {
+    const raw = window.localStorage.getItem(VIBE_KEY);
+    if (raw && ROOM_VIBES.some((entry) => entry.id === raw)) return raw as RoomVibeId;
+  } catch { /* private mode */ }
+  return 'classic';
+}
+
+export function saveRoomVibe(id: RoomVibeId): void {
+  try {
+    window.localStorage.setItem(VIBE_KEY, id);
+    window.dispatchEvent(new CustomEvent(VIBE_EVENT, { detail: id }));
+  } catch { /* ignore */ }
+}
+
+export function useRoomVibe(): RoomVibeId {
+  const [vibe, setVibe] = useState<RoomVibeId>(() => readRoomVibe());
+  useEffect(() => {
+    const onChange = () => setVibe(readRoomVibe());
+    window.addEventListener(VIBE_EVENT, onChange);
+    return () => window.removeEventListener(VIBE_EVENT, onChange);
+  }, []);
+  return vibe;
+}

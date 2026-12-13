@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChatCircleDots, ListBullets, Palette } from '@phosphor-icons/react';
 import { BottomSheet } from '../mobile';
-import { CARD_BACKS, TABLE_FELTS, saveCardBack, saveTableFelt, useCardBack, useTableFelt } from '../switch/store/cardBack';
+import { CARD_BACKS, ROOM_VIBES, TABLE_FELTS, saveCardBack, saveRoomVibe, saveTableFelt, useCardBack, useRoomVibe, useTableFelt } from '../switch/store/cardBack';
 import type { Suit } from '../switch/engine/types';
 import { suitNames, suitSymbols } from './ui';
 
@@ -37,10 +37,15 @@ export function TableStyleButton() {
   const [open, setOpen] = useState(false);
   const cardBack = useCardBack();
   const tableFelt = useTableFelt();
+  const roomVibe = useRoomVibe();
   return <>
     <button className={'table-toggle' + (open ? ' on' : '')} onClick={() => setOpen(true)} aria-label="Change table felt and card back" title="Table style" data-testid="toggle-style"><Palette size={16} weight={open ? 'fill' : 'regular'} aria-hidden="true" /></button>
     <BottomSheet open={open} onOpenChange={setOpen} title="Table style" description="Changes apply immediately to your current hand.">
       <div className="style-sheet">
+        <h4>Room vibe</h4>
+        <div className="vibe-picker" role="group" aria-label="Choose room vibe">
+          {ROOM_VIBES.map((entry) => <button key={entry.id} type="button" className={roomVibe === entry.id ? 'active' : ''} aria-pressed={roomVibe === entry.id} onClick={() => saveRoomVibe(entry.id)}><i className="vibe-swatch" style={{ background: entry.swatch }} aria-hidden="true" /><span>{entry.name}</span></button>)}
+        </div>
         <h4>Card deck back</h4>
         <div className="deck-back-picker" role="group" aria-label="Choose card back">
           {CARD_BACKS.map((entry) => <button key={entry.id} type="button" className={cardBack === entry.id ? 'active' : ''} aria-pressed={cardBack === entry.id} onClick={() => saveCardBack(entry.id)}><img src={entry.src} alt="" aria-hidden="true" draggable={false} /><span>{entry.name}</span></button>)}
