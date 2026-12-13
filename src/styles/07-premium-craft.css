@@ -2083,3 +2083,46 @@ button.home-club-card:hover {
     animation: none;
   }
 }
+
+
+/* ==========================================================================
+   12. UPGRADE #8: REALISTIC 3D CARD FLIGHT, DEAL SWEEP & BAIZE SNAP-SETTLE
+   ========================================================================== */
+
+/* Allow flying cards to soar cleanly in 3D space above the baize without clipping */
+.table-game .pile-card.flying,
+.bus-table .bus-flier,
+.draw-flier {
+  will-change: transform, filter, opacity;
+  backface-visibility: visible !important;
+  -webkit-backface-visibility: visible !important;
+  z-index: 25;
+}
+
+/* Crisp physical card-deal sweep when a fresh hand is dealt */
+@keyframes realistic-deal {
+  0% {
+    opacity: 0;
+    transform: perspective(800px) translate3d(0, -140px, 0) rotate(-14deg) rotateX(22deg) scale(0.72);
+    filter: drop-shadow(0 22px 18px rgba(0, 0, 0, .55));
+  }
+  72% {
+    opacity: 1;
+    transform: perspective(800px) translate3d(0, 3px, 0) rotate(1deg) rotateX(2deg) scale(1.02);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .62));
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+.game-tutorial .player-hand button {
+  animation: realistic-deal .48s cubic-bezier(.2, .78, .25, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+/* Subtle baize recoil when tapping the draw deck */
+.table-game .draw-pile:not(:disabled):active .playing-card {
+  transform: translateY(2px) scale(.97);
+}

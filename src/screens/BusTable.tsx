@@ -15,6 +15,7 @@ import { addBusGame, type BusGame } from '../stopbus/store';
 import type { BusAction, BusShowdown, BusState, CardId } from '../stopbus/types';
 import { cue } from '../services/feedback';
 import { CardImage, CardShower, OpponentPortrait, suitNames } from '../components/ui';
+import { animateCardDraw, animateCardPlay } from '../components/cardPhysics';
 import { BottomSheet } from '../mobile';
 
 export interface BusSetup {
@@ -254,10 +255,9 @@ export default function BusTable({ setup, onExit, onRules }: Props) {
     const scale = card.width / (el.offsetWidth || 1) || 1;
     const dx = (spot.left + spot.width / 2 - (card.left + card.width / 2)) / scale;
     const dy = (spot.top + spot.height / 2 - (card.top + card.height / 2)) / scale;
-    const frames = motion.kind === 'draw'
-      ? [{ transform: 'translate(0, 0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px, ${dy}px) scale(.6)`, opacity: 0 }]
-      : [{ transform: `translate(${dx}px, ${dy}px) rotate(${motion.seat === 0 ? -8 : 10}deg) scale(.6)`, opacity: 0.9 }, { transform: 'none', opacity: 1 }];
-    const animation = el.animate(frames, { duration: pace.flight, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'both' });
+    const animation = motion.kind === 'draw'
+      ? animateCardDraw(el, { dx, dy, mine: motion.seat === 0, duration: pace.flight })
+      : animateCardPlay(el, { dx, dy, mine: motion.seat === 0, duration: pace.flight, endRotate: 0 });
     return () => animation.cancel();
   }, [motion?.id, pace.flight]);
 

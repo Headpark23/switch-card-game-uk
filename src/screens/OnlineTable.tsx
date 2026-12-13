@@ -23,6 +23,7 @@ import { BigHandHint, handPerRow } from '../components/BigHandHint';
 import { sortHand } from '../switch/engine/sortHand';
 import { HahaBanner, hahaText, type Haha } from '../components/HahaBanner';
 import { CardImage, CardShower, FeltHeader, OpponentPortrait, preloadCards, rank, suitNames, suitSymbols } from '../components/ui';
+import { animateCardDraw, animateCardPlay } from '../components/cardPhysics';
 import { describe, ordinal } from './TableGame';
 import RealCards from '../components/RealCards';
 import OnlineBusTable from './OnlineBusTable';
@@ -292,11 +293,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
     const dx = (from.left + from.width / 2 - (to.left + to.width / 2)) / scale;
     const dy = (from.top + from.height / 2 - (to.top + to.height / 2)) / scale;
     const mine = flying.seat === 0 && !watching;
-    const spin = (mine ? -10 : 12) + (flying.index % 2 ? 5 : -5);
-    const animation = el.animate([
-      { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg) scale(${mine ? 0.85 : 0.5})`, opacity: 0.9 },
-      { transform: 'rotate(-2deg) scale(1)', opacity: 1 },
-    ], { duration: timings.flight, easing: 'cubic-bezier(.22,.7,.3,1)', fill: 'both' });
+    const animation = animateCardPlay(el, { dx, dy, mine, index: flying.index, duration: timings.flight });
     return () => animation.cancel();
   }, [showing?.id, showing?.at, timings.flight]);
 
@@ -324,11 +321,7 @@ function Game({ view, room, onExit, onLeave, onOpenCards, onStartNight, onReplay
       flier.appendChild(back.cloneNode() as HTMLElement);
       pile.appendChild(flier);
       fliers.push(flier);
-      animations.push(flier.animate([
-        { transform: 'translate(0, 0) rotate(0deg) scale(1)', opacity: 1, offset: 0 },
-        { transform: `translate(${dx * 0.6}px, ${dy * 0.6}px) rotate(${step.seat === 0 ? 8 : -8}deg) scale(.92)`, opacity: 1, offset: 0.65 },
-        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(.7)`, opacity: 0, offset: 1 },
-      ], { duration: trip, delay: index * stagger, easing: 'cubic-bezier(.25,.7,.3,1)', fill: 'both' }));
+      animations.push(animateCardDraw(flier, { dx, dy, mine: step.seat === 0, index, duration: trip, delay: index * stagger }));
     }
     return () => { animations.forEach((animation) => animation.cancel()); fliers.forEach((flier) => flier.remove()); };
   }, [showing?.id, showing?.at, timings]);
