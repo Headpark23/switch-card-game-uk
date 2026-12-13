@@ -1472,3 +1472,181 @@ button.home-club-card:hover {
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   8. UPGRADE #5: REPLAY BROADCAST THEATRE, GUIDED COACH SLIP, TROPHY CABINET,
+      QUICK NIGHT PUB PLAQUES, EDITORIAL FAQ CARDS & HOME FLAGSHIP ACE
+   ========================================================================== */
+
+/* Home Flagship Ace of Hearts ("Play cards"): warm crimson-and-brass prominence */
+.home-hub.v2 .home-tiles.v2 .home-tile:first-child {
+  background: radial-gradient(ellipse at 18% 0%, #fffefb 0%, #fff9f0 60%, #f8ebd8 100%);
+  border-color: #d6b685;
+}
+.home-hub.v2 .home-tiles.v2 .home-tile:first-child::before {
+  border-color: rgba(178, 50, 42, .22);
+}
+.home-hub.v2 .home-tiles.v2 .home-tile:first-child:hover {
+  border-color: #b8372e;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 5px 0 #e2cbb4,
+    0 16px 32px -12px rgba(148, 31, 23, .28);
+}
+
+/* Guided Practice Coach Strip (inside dark Mayfair Card Room) */
+.game-tutorial .coach,
+.game-tutorial .coach-strip {
+  background: linear-gradient(180deg, #fffdf6 0%, #f7ecd1 100%);
+  border: 1.5px solid var(--brass-bright) !important;
+  border-radius: 14px;
+  padding: 10px 12px;
+  color: #103225;
+  box-shadow: inset 0 1px 0 #fff, 0 10px 24px -10px rgba(0, 0, 0, .55);
+}
+.game-tutorial .coach-more {
+  background: linear-gradient(180deg, #115f43, #053527);
+  color: #f6e2ab;
+  border-color: var(--brass-bright);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+}
+
+/* Replay Broadcast Theatre (.replay-table & controls) */
+.replay-table {
+  background:
+    var(--baize-medallion) center center / 150px 150px no-repeat,
+    var(--baize-grain),
+    radial-gradient(ellipse 75% 65% at 50% 44%, #1c7e59 0%, #0c5239 50%, #042b1e 100%);
+  border: 4px solid var(--walnut);
+  outline: 1.5px solid rgba(236, 210, 139, .52);
+  outline-offset: -1px;
+  border-radius: 24px;
+  padding: 18px 16px;
+  box-shadow:
+    inset 0 0 0 1.5px rgba(236, 210, 139, .38),
+    inset 0 14px 32px rgba(1, 14, 9, .62),
+    0 20px 40px -18px rgba(4, 30, 22, .68);
+  color: #fbf6e8;
+}
+.replay-seat {
+  background: rgba(3, 22, 15, .72);
+  border: 1px solid rgba(236, 210, 139, .28);
+  border-radius: 12px;
+  color: #fbf6e8;
+}
+.replay-seat.moving {
+  border-color: var(--brass-bright);
+  box-shadow: 0 0 16px rgba(236, 210, 139, .38);
+}
+.replay-suit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(3, 20, 14, .82);
+  border: 1px solid rgba(236, 210, 139, .46);
+  color: #cfe0d5;
+}
+.replay-suit b { color: #fffdf7; }
+.replay-suit b.red { color: #ff9a8e; }
+.replay-line {
+  background: rgba(3, 20, 14, .68);
+  border: 1px solid rgba(236, 210, 139, .24);
+  border-radius: 999px;
+  padding: 6px 14px;
+  color: #f6eed9;
+}
+.replay-hand {
+  background: rgba(3, 20, 14, .62);
+  border: 1px solid rgba(236, 210, 139, .22);
+  border-radius: 14px;
+  color: #fbf6e8;
+}
+.replay-hand.moving {
+  border-color: var(--brass-bright);
+  background: rgba(236, 210, 139, .12);
+}
+.replay-controls {
+  background: linear-gradient(180deg, #fffefb, #f8f0dc);
+  border: 1px solid #dcd0b3;
+  border-radius: 16px;
+  padding: 10px 14px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.replay-play {
+  background: linear-gradient(180deg, #116246 0%, #053527 100%);
+  color: #f6e2ab !important;
+  border: 1.5px solid var(--brass-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 212, .28), 0 3px 0 #021e15;
+}
+.replay-stats {
+  background: linear-gradient(180deg, #fffefb, #faf3e4);
+  border: 1px solid #dcd0b3;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+
+/* Trophy Cabinet & Award Lists: gleaming metallic plaques */
+.trophy-list li,
+.next-badges li {
+  background: linear-gradient(180deg, #fffefb, #faf3e4);
+  border: 1px solid #dcd0b3;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -6px rgba(10, 38, 28, .16);
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.trophy-list li:hover,
+.next-badges li:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, 0 10px 18px -10px rgba(10, 38, 28, .24);
+}
+.trophy-art.gold,
+.trophy-art.platinum {
+  filter: drop-shadow(0 4px 8px rgba(184, 135, 45, .38));
+}
+
+/* Quick Night 60-Second Pub Counter Plaques */
+.quick-board button {
+  background: linear-gradient(180deg, #fffefb 0%, #f8f0dc 100%);
+  border: 1.5px solid #d5c5a1;
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 0 #e2d5b8, var(--shadow-card);
+  transition: transform .12s, box-shadow .12s, border-color .15s;
+}
+.quick-board button:hover {
+  border-color: var(--brass);
+  transform: translateY(-2px);
+  filter: none;
+}
+.quick-board button:active {
+  transform: translateY(3px);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 #e2d5b8, 0 4px 10px -4px rgba(10, 38, 28, .2);
+}
+
+/* Editorial FAQ Cards (.answers) */
+.answers {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+.answers details {
+  background: linear-gradient(180deg, #fffefb, #faf4e6);
+  border: 1px solid #dfd3b8;
+  border-radius: 14px;
+  padding: 0 16px;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -6px rgba(10, 38, 28, .14);
+  transition: border-color .16s, box-shadow .16s;
+}
+.answers details[open] {
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.answers summary {
+  padding: 15px 0;
+  color: var(--green);
+  font-weight: 600;
+}
