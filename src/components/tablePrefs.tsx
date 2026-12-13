@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ChatCircleDots, ListBullets } from '@phosphor-icons/react';
+import { ChatCircleDots, ListBullets, Palette } from '@phosphor-icons/react';
+import { BottomSheet } from '../mobile';
+import { CARD_BACKS, TABLE_FELTS, saveCardBack, saveTableFelt, useCardBack, useTableFelt } from '../switch/store/cardBack';
 import type { Suit } from '../switch/engine/types';
 import { suitNames, suitSymbols } from './ui';
 
@@ -30,11 +32,35 @@ export function useTablePrefs() {
   };
 }
 
-/** Two small buttons in the turn banner. */
+/** Mid-game sheet for switching collector card backs and club table felts without leaving the table. */
+export function TableStyleButton() {
+  const [open, setOpen] = useState(false);
+  const cardBack = useCardBack();
+  const tableFelt = useTableFelt();
+  return <>
+    <button className={'table-toggle' + (open ? ' on' : '')} onClick={() => setOpen(true)} aria-label="Change table felt and card back" title="Table style" data-testid="toggle-style"><Palette size={16} weight={open ? 'fill' : 'regular'} aria-hidden="true" /></button>
+    <BottomSheet open={open} onOpenChange={setOpen} title="Table style" description="Changes apply immediately to your current hand.">
+      <div className="style-sheet">
+        <h4>Card deck back</h4>
+        <div className="deck-back-picker" role="group" aria-label="Choose card back">
+          {CARD_BACKS.map((entry) => <button key={entry.id} type="button" className={cardBack === entry.id ? 'active' : ''} aria-pressed={cardBack === entry.id} onClick={() => saveCardBack(entry.id)}><img src={entry.src} alt="" aria-hidden="true" draggable={false} /><span>{entry.name}</span></button>)}
+        </div>
+        <h4>Table felt</h4>
+        <div className="felt-picker" role="group" aria-label="Choose table felt">
+          {TABLE_FELTS.map((entry) => <button key={entry.id} type="button" className={tableFelt === entry.id ? 'active' : ''} aria-pressed={tableFelt === entry.id} onClick={() => saveTableFelt(entry.id)}><i className="felt-swatch" style={{ background: entry.swatch }} aria-hidden="true" /><span>{entry.name}</span></button>)}
+        </div>
+        <button className="primary" onClick={() => setOpen(false)}>Back to the table</button>
+      </div>
+    </BottomSheet>
+  </>;
+}
+
+/** Three small buttons in the turn banner: move descriptions, speech bubbles, and table style. */
 export function TableToggles({ prefs }: { prefs: ReturnType<typeof useTablePrefs> }) {
   return <span className="table-toggles">
     <button className={'table-toggle' + (prefs.moves ? ' on' : '')} onClick={() => prefs.setMoves(!prefs.moves)} aria-pressed={prefs.moves} aria-label={prefs.moves ? 'Card move descriptions are on. Turn off' : 'Card move descriptions are off. Turn on'} title="Card move descriptions" data-testid="toggle-moves"><ListBullets size={16} weight={prefs.moves ? 'fill' : 'regular'} aria-hidden="true" /></button>
     <button className={'table-toggle' + (prefs.talk ? ' on' : '')} onClick={() => prefs.setTalk(!prefs.talk)} aria-pressed={prefs.talk} aria-label={prefs.talk ? 'Speech bubbles are on. Turn off' : 'Speech bubbles are off. Turn on'} title="Speech bubbles" data-testid="toggle-bubbles"><ChatCircleDots size={16} weight={prefs.talk ? 'fill' : 'regular'} aria-hidden="true" /></button>
+    <TableStyleButton />
   </span>;
 }
 
