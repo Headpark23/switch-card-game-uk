@@ -1044,3 +1044,431 @@ button.home-club-card:hover {
     transform: none;
   }
 }
+
+
+/* ==========================================================================
+   6. UPGRADE #3: DAILY HAND MINI-TABLE, BRASS RULEBOOK FOLIO, LUXURY SHEETS,
+      VINTAGE BANTER PLAQUES & LAST-CARD MICRO-DRAMA
+   ========================================================================== */
+
+/* Daily Hand & Rules Puzzles: miniature Mayfair baize puzzle table */
+.puzzle-badge {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 18% 20%, var(--baize-top) 0%, var(--baize-mid) 55%, var(--baize-deep) 100%);
+  border: 1.5px solid var(--brass);
+  border-radius: 16px;
+  padding: 12px 16px;
+  box-shadow: var(--shadow-felt);
+}
+.puzzle-card {
+  background: linear-gradient(180deg, #fffefb 0%, #f9f2e2 100%);
+  border: 1px solid #dcd0b3;
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.puzzle-card h2 {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: 24px;
+  color: var(--green);
+  letter-spacing: -.3px;
+}
+.puzzle-pile {
+  background:
+    var(--baize-medallion) right -16px center / 110px 110px no-repeat,
+    var(--baize-grain),
+    radial-gradient(ellipse at 30% 35%, #1c7e59 0%, #0d543b 52%, #053021 100%);
+  border: 3px solid var(--walnut);
+  outline: 1.5px solid rgba(236, 210, 139, .52);
+  outline-offset: -1px;
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: #fbf6e8;
+  box-shadow:
+    inset 0 0 0 1px rgba(236, 210, 139, .38),
+    inset 0 10px 24px rgba(1, 14, 9, .58),
+    0 12px 24px -14px rgba(4, 30, 22, .62);
+}
+.puzzle-pile p {
+  color: #e6f0e8;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.puzzle-pile .playing-card {
+  border-radius: 7px;
+  box-shadow: 0 0 16px rgba(255, 226, 150, .35), 0 8px 16px -4px rgba(0, 0, 0, .65);
+}
+.puzzle-hand {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 50% 0%, #0e4a35 0%, #06281c 100%);
+  border: 1.5px solid rgba(184, 135, 45, .45);
+  border-radius: 16px;
+  padding: 12px 10px;
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, .48);
+}
+.puzzle-hand button {
+  border-radius: 10px;
+  padding: 4px;
+  transition: transform .18s cubic-bezier(.22, 1.25, .36, 1), border-color .16s, background .16s, box-shadow .18s;
+}
+.puzzle-hand button:not(:disabled):hover {
+  transform: translateY(-5px);
+}
+.puzzle-hand button .playing-card {
+  border-radius: 7px;
+  box-shadow: 0 6px 14px -4px rgba(0, 0, 0, .62);
+}
+.puzzle-hand button.picked {
+  border-color: var(--brass-bright);
+  background: rgba(236, 210, 139, .2);
+  transform: translateY(-6px);
+  box-shadow: 0 0 18px rgba(236, 210, 139, .42);
+}
+.puzzle-hand button.right {
+  border-color: #5cd693;
+  background: rgba(92, 214, 147, .22);
+}
+.puzzle-hand button.wrong {
+  border-color: #ff7b6b;
+  background: rgba(255, 123, 107, .22);
+}
+
+/* 5-Move Rules Guide: brass-tabbed club rulebook folio */
+.rule-steps {
+  gap: 6px;
+}
+.rule-steps button {
+  border: 1px solid #dfd3b8;
+  border-bottom: 2px solid #d4c5a3;
+  border-radius: 12px 12px 6px 6px;
+  background: linear-gradient(180deg, #fffefb, #f7efdc);
+  padding: 8px 4px;
+  transition: transform .15s, background .18s, border-color .18s, color .18s;
+}
+.rule-steps button.active {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, #115f43 0%, #053527 100%);
+  border-color: var(--brass-bright);
+  color: #f6e2ab;
+  border-radius: 12px 12px 6px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 244, 212, .28), 0 6px 14px -8px rgba(4, 30, 22, .65);
+}
+.rule-steps button.active small {
+  color: #d9e7dd;
+}
+.rule-chapter {
+  background: linear-gradient(180deg, #fffefb 0%, #faf3e4 100%);
+  border: 1px solid #dcd0b3;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.rule-chapter aside {
+  background: linear-gradient(180deg, #faf0d4, #f3e4be);
+  border: 1px solid #dfd0a8;
+  border-radius: 12px;
+}
+
+/* Luxury Bottom Sheets & Desktop Dialogs (warm cotton rag + brass trim) */
+.bottom-sheet {
+  background: linear-gradient(180deg, #fffefb 0%, #f9f2e2 100%) !important;
+  border: 1.5px solid rgba(184, 135, 45, .36) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .92),
+    0 36px 80px -20px rgba(2, 16, 11, .78) !important;
+}
+.sheet-overlay {
+  background: rgba(2, 16, 11, .68) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.sheet-title {
+  font-family: 'DM Serif Display', Georgia, serif !important;
+  font-weight: 400 !important;
+  color: #053527 !important;
+}
+
+/* Vintage pub-banter speech plaques on the dark card room */
+.table-game .reaction-bubble:not(.sticker) {
+  background: rgba(255, 252, 242, .95);
+  color: #053527;
+  border: 1.5px solid var(--brass-bright);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, .65), inset 0 1px 0 #fff;
+  text-shadow: none;
+  font-weight: 600;
+}
+.reaction-grid button {
+  background: linear-gradient(180deg, #fffefb, #f8f0dc);
+  border: 1px solid #dcd0b3;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #e6dbc2;
+  transition: transform .12s, border-color .15s, background .15s;
+}
+.reaction-grid button:hover {
+  border-color: var(--brass);
+  background: #fffefb;
+  transform: translateY(-1px);
+  filter: none;
+}
+
+/* Last Card urgency heartbeat & illegal card tactile shake */
+@keyframes last-card-heartbeat {
+  0%, 100% {
+    box-shadow: 0 4px 14px -4px rgba(209, 64, 49, .65), 0 0 0 0 rgba(236, 210, 139, .55), inset 0 1px 0 rgba(255, 232, 185, .38);
+  }
+  50% {
+    box-shadow: 0 4px 18px -2px rgba(209, 64, 49, .85), 0 0 0 6px rgba(236, 210, 139, 0), inset 0 1px 0 rgba(255, 232, 185, .52);
+  }
+}
+.table-game .last-card-button.due {
+  animation: last-card-heartbeat 1.7s ease-in-out infinite;
+}
+
+@keyframes card-shake {
+  0%, 100% { transform: translateX(0); }
+  22% { transform: translateX(-6px) rotate(-2deg); }
+  45% { transform: translateX(5px) rotate(2deg); }
+  68% { transform: translateX(-3px) rotate(-1deg); }
+}
+.player-hand button.illegal {
+  animation: card-shake .34s ease-in-out;
+  border-color: #ff6b5c !important;
+  box-shadow: 0 0 18px rgba(255, 107, 92, .55) !important;
+}
+
+/* Stop the Bus Rules cards: letterpress + beveled step medallions */
+.bus-rules-steps > li {
+  background: linear-gradient(180deg, #fffefb 0%, #faf3e4 100%);
+  border: 1px solid #dcd0b3;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.bus-rules-num {
+  background: linear-gradient(180deg, #115f43, #053527);
+  border: 1px solid var(--brass-bright);
+  box-shadow: 0 3px 8px -3px rgba(4, 30, 22, .55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-game .last-card-button.due,
+  .player-hand button.illegal {
+    animation: none;
+  }
+}
+
+
+/* ==========================================================================
+   7. UPGRADE #4: CLUBHOUSE VIP TABS, LEADERBOARD, ENGRAVED INVITE TICKETS,
+      COLLECTOR POWER CARDS & HISTORY LEDGER
+   ========================================================================== */
+
+/* Segmented brass-and-linen pill tabs for Club, Scorekeeper & Me */
+.club-tabs {
+  display: flex;
+  background: linear-gradient(180deg, #efe7d4, #e8dec5);
+  border: 1px solid #d9cbb0;
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+  box-shadow: inset 0 1px 3px rgba(10, 38, 28, .08);
+}
+.club-tabs button {
+  flex: 1 1 0;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 8px 6px;
+  color: #46544d;
+  transition: background .16s, color .16s, border-color .16s, box-shadow .16s;
+}
+.club-tabs button:not(.active):hover {
+  background: rgba(255, 254, 251, .55);
+  color: var(--green);
+  filter: none;
+}
+.club-tabs button.active {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, #115f43 0%, #053527 100%);
+  color: #f6e2ab;
+  border-color: var(--brass-bright);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 212, .26), 0 4px 10px -6px rgba(4, 30, 22, .65);
+}
+
+/* Clubhouse Leaderboard: burnished-gold champion row + cardstock rows */
+.leaderboard li {
+  background: linear-gradient(180deg, #fffefb, #faf3e4);
+  border: 1px solid #dfd3b8;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -6px rgba(10, 38, 28, .15);
+}
+.leaderboard li.leader {
+  background: linear-gradient(135deg, #fdf3d1 0%, #f5e2a6 55%, #eed488 100%);
+  border: 1.5px solid var(--brass);
+  box-shadow: inset 0 1px 0 rgba(255, 252, 238, .85), 0 10px 22px -12px rgba(138, 101, 43, .52);
+}
+.leaderboard .lb-bar {
+  height: 7px;
+  background: rgba(10, 38, 28, .1);
+  border-radius: 999px;
+}
+.leaderboard .lb-bar i {
+  background: linear-gradient(90deg, #0b5239, #1d7d59);
+  border-radius: 999px;
+}
+.leaderboard li.leader .lb-bar i {
+  background: linear-gradient(90deg, #9d6f1d, #d4a138);
+}
+
+/* Seasons League Table: gold-trimmed club ledger */
+.season-card {
+  background: linear-gradient(180deg, #fffefb 0%, #faf3e4 100%);
+  border: 1px solid #dcd0b3;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.season-table th {
+  border-bottom: 1.5px solid var(--brass);
+  color: #5b4d2e;
+  padding: 7px 8px;
+}
+.season-table tbody tr:nth-child(even) td {
+  background: rgba(236, 226, 200, .28);
+}
+.season-table td {
+  padding: 9px 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* VIP Gold-Foil Table & Club Invite Tickets */
+.table-code {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 50% 0%, #156949 0%, #073d2b 58%, #032318 100%);
+  border: 1.5px dashed var(--brass-bright);
+  border-radius: 18px;
+  padding: 18px 16px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 212, .24),
+    inset 0 0 0 4px rgba(3, 24, 17, .55),
+    0 14px 28px -14px rgba(4, 30, 22, .65);
+}
+.table-code small {
+  color: #cfe0d5;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  font-size: 10.5px;
+}
+.table-code b {
+  color: #f6e2ab;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+}
+.club-code {
+  background:
+    var(--baize-grain),
+    linear-gradient(180deg, #0d5139, #042c1f);
+  color: #f6e2ab;
+  border: 1.5px dashed var(--brass-bright);
+  border-radius: 12px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, .4);
+}
+.friends-choice {
+  background: linear-gradient(180deg, #fffefb, #faf3e4);
+  border: 1px solid #dcd0b3;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+  transition: transform .16s, border-color .16s, box-shadow .16s;
+}
+.friends-choice:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card-hover);
+  filter: none;
+}
+.waiting-seats li {
+  background: linear-gradient(180deg, #fffefb, #faf3e4);
+  border: 1px solid #dcd0b3;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 #fff, 0 3px 8px -5px rgba(10, 38, 28, .15);
+}
+
+/* Collector Power Cards Gallery (.power-grid) */
+.power-grid {
+  gap: 10px;
+}
+.power-grid button {
+  position: relative;
+  background: linear-gradient(180deg, #fffefb 0%, #f8f0dc 100%);
+  border: 1px solid #dcd0b3;
+  border-radius: 16px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #e6dbc2, var(--shadow-card);
+  transition: transform .18s cubic-bezier(.22, 1.25, .36, 1), border-color .16s, box-shadow .18s;
+}
+.power-grid button::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 12px;
+  border: 1px solid rgba(184, 135, 45, .14);
+  pointer-events: none;
+}
+.power-grid button:hover {
+  transform: translateY(-3px);
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #dfd2b4, var(--shadow-card-hover);
+  filter: none;
+}
+.power-grid .playing-card {
+  border-radius: 5px;
+  transition: transform .22s cubic-bezier(.22, 1.25, .36, 1);
+}
+.power-grid button:hover .playing-card:first-child {
+  transform: rotate(-14deg) translateX(-2px);
+}
+.power-grid button:hover .playing-card:last-child {
+  transform: rotate(14deg) translateX(2px);
+}
+
+/* History & Home Recent: mini-card ledger rows */
+.hx-list li,
+.me-history li {
+  background: linear-gradient(180deg, #fffefb, #faf4e6);
+  border: 1px solid #e2d7be;
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -7px rgba(10, 38, 28, .16);
+  transition: transform .15s, border-color .15s, box-shadow .15s;
+}
+.hx-list li:hover,
+.me-history li:hover {
+  transform: translateY(-1px);
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 16px -8px rgba(10, 38, 28, .22);
+}
+.home-recent li i {
+  background: linear-gradient(180deg, #fffefb, #f5ecd6);
+  border: 1px solid #d9cbb0;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px -2px rgba(10, 38, 28, .22);
+  transform: rotate(-3deg);
+  transition: transform .16s;
+}
+.home-recent li button:hover i {
+  transform: rotate(0deg) translateY(-1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .power-grid button,
+  .power-grid .playing-card,
+  .friends-choice,
+  .hx-list li,
+  .me-history li,
+  .home-recent li i {
+    transition: none;
+  }
+}

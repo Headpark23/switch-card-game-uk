@@ -486,6 +486,15 @@ input, textarea { cursor: text !important; }
       min-height: 44px;
       font-size: 13.5px;
     }
+
+    /* Daily Hand & Rules Puzzles: compact editorial width + single-row card tray on desktop */
+    .puzzles { max-width: 780px; }
+    .puzzle-hand {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 12px;
+    }
   }
 
   @media (min-width: 1100px) {
