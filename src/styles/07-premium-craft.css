@@ -792,3 +792,255 @@ button.home-club-card:hover {
     transition: none;
   }
 }
+
+
+/* ==========================================================================
+   5. NEXT UPGRADE: EMBOSSED SUIT MEDALLION, FANNED HAND, VICTORY PLAQUE,
+      COTTON-RAG PAPER & LEATHER CLUB PASSPORT
+   ========================================================================== */
+
+/* Archival 400gsm cotton-rag texture on non-table screens */
+.switch-app {
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23p)' opacity='.032'/%3E%3C/svg%3E");
+}
+.switch-app:not(:has(.game-tutorial)) .switch-scroll,
+.switch-app:not(:has(.game-tutorial)) .mobile-scroll-content {
+  background-image: var(--paper-grain);
+}
+
+/* Embossed jewel suit medallion on the felt under the discard pile */
+.game-tutorial .game-table .discard-pile > span.suit-line,
+.table-game .game-table .discard-pile > span.suit-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(3, 20, 14, .82);
+  border: 1px solid rgba(236, 210, 139, .48);
+  box-shadow: inset 0 1px 0 rgba(255, 241, 200, .18), 0 4px 10px rgba(0, 0, 0, .5);
+  color: #cfe0d5;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  white-space: nowrap;
+}
+.game-tutorial .game-table .discard-pile > span.suit-line b,
+.table-game .game-table .discard-pile > span.suit-line b {
+  display: inline;
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #fffdf7;
+  letter-spacing: .2px;
+}
+.game-tutorial .game-table .discard-pile > span.suit-line b.red,
+.table-game .game-table .discard-pile > span.suit-line b.red {
+  color: #ff9a8e;
+}
+.game-tutorial .discard-pile > span.suit-badge {
+  background: linear-gradient(180deg, #fffefb, #f7eed9);
+  border: 2px solid var(--brass-bright);
+  box-shadow: 0 0 0 2px rgba(4, 24, 16, .6), 0 10px 24px rgba(0, 0, 0, .65);
+}
+
+/* Natural fanned card-in-hand tilt on single-row hands (straightens on hover/select) */
+.table-game .player-hand:not(.two-rows):not(.dense) button:first-child:not(:only-child):not(.selected):not(:hover) {
+  transform: rotate(-2.4deg) translateY(2px);
+}
+.table-game .player-hand:not(.two-rows):not(.dense) button:last-child:not(:only-child):not(.selected):not(:hover) {
+  transform: rotate(2.4deg) translateY(2px);
+}
+
+/* Subtle diagonal specular sheen on selected cards */
+.table-game .player-hand button.selected {
+  position: relative;
+}
+.table-game .player-hand button.selected::before {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 9px;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .32) 0%, rgba(255, 255, 255, 0) 42%, rgba(255, 240, 195, .14) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Mayfair Trophy Presentation for Game Ending (lives inside dark card room) */
+.game-ending {
+  max-width: 560px;
+  margin-inline: auto;
+  padding: 20px 18px 26px;
+  border-radius: 24px;
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 50% 0%, rgba(22, 82, 58, .92) 0%, rgba(7, 32, 23, .97) 68%, rgba(4, 20, 14, .99) 100%);
+  border: 1.5px solid rgba(236, 210, 139, .52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 212, .28),
+    inset 0 0 0 4px rgba(4, 24, 16, .65),
+    0 24px 48px -18px rgba(0, 0, 0, .82);
+  color: #fbf6e8;
+}
+.game-ending > svg {
+  color: var(--brass-bright);
+  filter: drop-shadow(0 0 16px rgba(236, 210, 139, .45));
+}
+.game-ending .eyebrow {
+  color: var(--brass-bright);
+}
+.game-ending h1 {
+  color: #fff8e6;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, .45);
+}
+.game-ending > p:not(.eyebrow) {
+  color: #d4e4da;
+}
+.game-ending .end-heading {
+  color: var(--brass-bright);
+}
+.game-ending .end-why {
+  background: rgba(255, 250, 236, .08);
+  border: 1px solid rgba(236, 210, 139, .34);
+  color: #f6eed9;
+}
+.game-ending .end-why strong {
+  color: var(--brass-bright);
+}
+.game-ending .end-why p {
+  color: #dbe9df;
+}
+.game-ending .end-hands li {
+  background: rgba(3, 20, 14, .65);
+  border: 1px solid rgba(236, 210, 139, .24);
+  color: #fbf6e8;
+}
+.game-ending .end-hands li.me {
+  background: rgba(236, 210, 139, .14);
+  border-color: var(--brass-bright);
+}
+.game-ending .end-hands span {
+  color: #c6dbd0;
+}
+.game-ending .primary {
+  background: linear-gradient(180deg, #ecd28b 0%, #c18d2e 100%);
+  color: #05261a !important;
+  box-shadow: inset 0 1px 0 #fff7e2, 0 3px 0 #7b5614, 0 12px 24px -10px rgba(0, 0, 0, .65);
+}
+.game-ending .primary svg {
+  color: #05261a;
+}
+.game-ending .secondary {
+  background: rgba(255, 250, 236, .1);
+  border-color: rgba(236, 210, 139, .42);
+  color: #fff8e6;
+  box-shadow: none;
+}
+.game-ending .text-link {
+  color: var(--brass-bright);
+  text-decoration-color: rgba(236, 210, 139, .55);
+}
+.game-ending .real-cards {
+  background: rgba(255, 250, 236, .08);
+  border-color: rgba(236, 210, 139, .42);
+  color: #fbf6e8;
+}
+.game-ending .real-cards p {
+  color: #d4e4da;
+}
+.game-ending .talk-strip li {
+  color: #d4e4da;
+}
+.game-ending .talk-strip b {
+  color: var(--brass-bright);
+}
+
+/* Home Bus Card: vintage crimson-and-brass ticket slip */
+.home-bus-card {
+  border: 1.5px dashed #c8ad72;
+  background: linear-gradient(180deg, #fffefb 0%, #faf2e0 100%);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+/* Embossed British Leather Club Passport */
+.passport {
+  border: 2px solid #04251a;
+  border-radius: 18px;
+  box-shadow: 0 16px 32px -16px rgba(4, 30, 22, .65), 0 0 0 1px rgba(184, 135, 45, .35);
+}
+.passport-cover {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 18% 20%, #146446 0%, #073c2a 55%, #032217 100%);
+  border-bottom: 1.5px solid var(--brass);
+  padding: 16px 18px;
+  box-shadow: inset 0 1px 0 rgba(246, 226, 171, .35), inset 0 0 0 3px #032217, inset 0 0 0 4px rgba(236, 210, 139, .24);
+}
+.passport-cover b {
+  color: var(--brass-bright);
+  letter-spacing: 2.4px;
+}
+.passport-page {
+  background:
+    radial-gradient(circle at 50% 50%, rgba(184, 135, 45, .06) 0%, transparent 65%),
+    repeating-linear-gradient(135deg, #fcf7e8 0 7px, #f6eed7 7px 8px);
+}
+
+/* Me Overview Stat Tiles: embossed club ledger plaques */
+.me-tiles div,
+.me-tiles button {
+  background: linear-gradient(180deg, #fffefb 0%, #f8f1df 100%);
+  border: 1px solid #dcd0b3;
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #e6dbc2, 0 6px 14px -8px rgba(10, 38, 28, .22);
+  border-radius: 16px;
+  padding: 12px 6px;
+}
+.me-tiles button:hover {
+  transform: translateY(-2px);
+  border-color: var(--brass);
+  box-shadow: inset 0 1px 0 #fff, 0 3px 0 #dfd2b4, 0 12px 20px -10px rgba(10, 38, 28, .3);
+}
+.me-tiles b {
+  font-size: 30px;
+  letter-spacing: -.4px;
+}
+
+/* Scorekeeper Live Scoreboard: crisp brass-and-linen ledger */
+.active-score .score-status {
+  background:
+    var(--baize-grain),
+    radial-gradient(ellipse at 25% 20%, var(--baize-top) 0%, var(--baize-mid) 55%, var(--baize-deep) 100%);
+  border: 1.5px solid var(--brass);
+  box-shadow: var(--shadow-felt);
+}
+.active-score .score-row {
+  background: linear-gradient(180deg, #fffefb, #faf4e6);
+  border: 1px solid #e2d7be;
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: inset 0 1px 0 #fff, 0 4px 10px -6px rgba(10, 38, 28, .16);
+}
+.active-score .league-table {
+  background: linear-gradient(180deg, #fffefb, #faf4e6);
+  border: 1px solid #dcd0b3;
+  border-radius: 16px;
+  padding: 14px;
+  box-shadow: inset 0 1px 0 #fff, var(--shadow-card);
+}
+.active-score .league-table .score-row {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #ece3ce;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 10px 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .table-game .player-hand:not(.two-rows):not(.dense) button:first-child:not(.selected):not(:hover),
+  .table-game .player-hand:not(.two-rows):not(.dense) button:last-child:not(.selected):not(:hover) {
+    transform: none;
+  }
+}
