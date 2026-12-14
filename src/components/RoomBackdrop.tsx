@@ -1,4 +1,4 @@
-import type { RoomVibeId } from '../switch/store/cardBack';
+import { roomPhoto, type RoomVibeId } from '../switch/store/cardBack';
 
 /**
  * Full-bleed 80s-cinema atmospheric backdrop stage behind the live card table.
@@ -7,6 +7,12 @@ import type { RoomVibeId } from '../switch/store/cardBack';
  */
 export default function RoomBackdrop({ vibe, active }: { vibe: RoomVibeId; active: boolean }) {
   if (!active || vibe === 'classic') return null;
+  const photo = roomPhoto(vibe);
+  if (photo) return (
+    <div className="room-backdrop room-photo" aria-hidden="true">
+      <img src={photo} alt="" draggable={false} />
+    </div>
+  );
 
   return (
     <div className={`room-backdrop vibe-${vibe}`} aria-hidden="true">

@@ -81,7 +81,24 @@ export function useTableFelt(): TableFeltId {
 }
 
 
-export type RoomVibeId = 'classic' | 'family' | 'party' | 'festive' | 'vice';
+const photos = [
+  ['01-boxing-day', 'Boxing Day'],
+  ['02-last-bus-home', 'Last Bus Home'],
+  ['03-the-shortcut', 'The Shortcut'],
+  ['04-check-in-at-sunset', 'Check-in at Sunset'],
+  ['05-ten-pence', 'Ten Pence'],
+  ['06-saturday-skate', 'Saturday Skate'],
+  ['07-last-orders', 'Last Orders'],
+  ['08-drive-in', 'Drive-In'],
+  ['09-summer-holiday', 'Summer Holiday'],
+  ['10-side-b', 'Side B'],
+] as const;
+
+export type RoomVibeId = 'classic' | 'family' | 'party' | 'festive' | 'vice' | typeof photos[number][0];
+
+export function roomPhoto(vibe: RoomVibeId) {
+  return photos.some(([id]) => id === vibe) ? `/images/tables/${vibe}.webp` : undefined;
+}
 
 export const ROOM_VIBES: readonly { id: RoomVibeId; name: string; swatch: string }[] = [
   { id: 'classic', name: 'Mayfair Club', swatch: 'radial-gradient(circle at 35% 30%, #1a7250, #041c13)' },
@@ -89,6 +106,9 @@ export const ROOM_VIBES: readonly { id: RoomVibeId; name: string; swatch: string
   { id: 'party', name: 'Party Night', swatch: 'radial-gradient(circle at 35% 30%, #f05d6c, #2d1445)' },
   { id: 'festive', name: 'Festive Night', swatch: 'radial-gradient(circle at 35% 30%, #d43c32, #0d3a24)' },
   { id: 'vice', name: 'Vice Neon', swatch: 'linear-gradient(140deg, #ff4fb0 0%, #ff8a4c 46%, #18e0ff 100%)' },
+  ...photos.map(([id, name]) => ({
+    id, name, swatch: `url("/images/tables/${id}-thumb.webp") center top / cover`,
+  })),
 ];
 
 const VIBE_KEY = 'switchRoomVibe';
