@@ -350,10 +350,10 @@ test("guided practice is unranked: it never writes a competitive result", async 
   expect(games).toEqual([]);
 });
 
-test("five destinations, and the lit tab always matches the section on screen", async ({ page }) => {
+test("six destinations, and the lit tab always matches the section on screen", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main navigation" });
-  await expect(nav.getByRole("button")).toHaveText([/Home$/, /Play$/, /Score$/, /Club$/, /Me$/]);
+  await expect(nav.getByRole("button")).toHaveText([/Home$/, /Play$/, /Stop the Bus/, /Score$/, /Club$/, /Me$/]);
   const lit = () => nav.locator('[aria-current="page"]');
   await expect(lit()).toHaveText(/Home$/);
   await nav.getByRole("button", { name: "Play", exact: true }).click();

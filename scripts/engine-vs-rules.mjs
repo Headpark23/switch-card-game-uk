@@ -41,7 +41,7 @@ return { snapshots, transitions };
 /** Runs both comparisons inside a page that can import the app's engine. Returns mismatch counts and samples. */
 export async function compareInPage(page, { snapshots, transitions }) {
 const result = await page.evaluate(async (all) => {
-  const rules = await import("/src/switch/rules.ts");
+  const rules = await import("/src/switch/engine/rules.ts");
   const mismatches = [];
   let checked = 0;
   for (const s of all) {
@@ -59,7 +59,7 @@ const result = await page.evaluate(async (all) => {
   return { checked, mismatches: mismatches.length, sample: mismatches.slice(0, 12) };
 }, snapshots);
 const moved = await page.evaluate(async (all) => {
-  const rules = await import("/src/switch/rules.ts");
+  const rules = await import("/src/switch/engine/rules.ts");
   const bad = [];
   let checked = 0;
   for (const t of all) {

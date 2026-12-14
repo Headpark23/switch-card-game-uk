@@ -74,6 +74,7 @@ test("the picker offers every game type, 1 to 5 computers (one deck, ruling 38),
   await opponents.getByRole("button", { name: "5 opponents" }).click();
   // Nobody picked: five computers are a surprise until the cards are dealt.
   await expect(page.locator(".lobby-seat")).toHaveText(["?", "?", "?", "?", "?"]);
+  await page.getByText("Choose specific computers", { exact: true }).click();
   for (const name of ["Paul", "Ringo", "Ziggy", "Marley", "Bowie"]) await page.getByRole("group", { name: "Who you are playing" }).getByRole("button", { name: `Pick ${name}` }).click();
   await expect(page.locator(".lobby-seat")).toHaveText(["Paul", "Ringo", "Ziggy", "Marley", "Bowie"]);
   await expect(page.getByText(/two decks/)).toHaveCount(0);
@@ -161,6 +162,7 @@ test("you can pick which computers to play, or leave it to chance, and a picked 
   await openPlay(page, { mode: "lastout", opponents: 3, level: "relaxed" });
   const who = page.getByRole("group", { name: "Who you are playing" });
   await expect(page.getByTestId("picker-note")).toContainText("Surprise me");
+  await who.getByText("Choose specific computers", { exact: true }).click();
   await who.getByRole("button", { name: "Pick Bowie" }).click();
   await who.getByRole("button", { name: "Pick Marley" }).click();
   await expect(page.getByTestId("picker-note")).toContainText("Bowie, Marley picked. 1 more seat is drawn at random.");
@@ -170,6 +172,7 @@ test("you can pick which computers to play, or leave it to chance, and a picked 
   await expect(page.locator(".lobby-seat")).toHaveText(["Bowie", "Marley", "John"]);
   await who.getByRole("button", { name: "Pick at random" }).click();
   await expect(page.locator(".lobby-seat")).toHaveText(["?", "?", "?"]);
+  await who.getByText("Choose specific computers", { exact: true }).click();
   await who.getByRole("button", { name: "Pick Bowie" }).click();
   await who.getByRole("button", { name: "Pick Ziggy" }).click();
   await page.getByRole("button", { name: /Start Last One Out/ }).click();

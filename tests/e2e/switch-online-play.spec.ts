@@ -28,13 +28,14 @@ async function openFriends(page: Page) {
 
 test("two phones: one starts a table, the other joins with the link, the host deals and both see the game", async ({ browser }) => {
   test.setTimeout(90_000);
-  const store = memoryStore();
+  // Seed 4 deals an ordinary starter to Mark, with a computer next.
+  const room = server(4);
   const hostContext = await browser.newContext({ viewport: phone });
   const friendContext = await browser.newContext({ viewport: phone });
-  await serve(hostContext, store); await serve(friendContext, store);
+  await room.attach(hostContext); await room.attach(friendContext);
   const host = await hostContext.newPage(); const friend = await friendContext.newPage();
 
-  // The host sets up a table for four: themself, a friend and two computers.
+  // The host sets up a table for three: themself, a friend and one computer.
   await host.goto("/");
   await openFriends(host);
   await host.getByRole("button", { name: /Start a table/ }).click();
@@ -69,15 +70,13 @@ test("two phones: one starts a table, the other joins with the link, the host de
   for (const card of friendCards) expect(hostMarkup).not.toContain(`data-card="${card}"`);
   expect(new Set([...hostCards, ...friendCards]).size).toBe(14);
 
-  // Whoever has the first move picks a card up; the other phone sees the table move on.
-  const mover = (await host.getByTestId("turn-status").textContent())?.includes("YOUR MOVE") ? host : (await friend.getByTestId("turn-status").textContent())?.includes("YOUR MOVE") ? friend : null;
-  if (mover) {
-    const other = mover === host ? friend : host;
-    const before = await mover.locator(".player-hand button").count();
-    await mover.locator(".draw-pile").click();
-    await expect(mover.locator(".player-hand button")).toHaveCount(before + 1, { timeout: 10_000 });
-    await expect(other.getByTestId("turn-status")).not.toHaveText("YOUR MOVE", { timeout: 5_000 });
-  }
+  // Always exercise the pickup, even when the default shuffle would put a computer first.
+  await expect(host.getByTestId("turn-status")).toHaveText("YOUR MOVE");
+  await expect(friend.getByTestId("turn-status")).toHaveText("MARK TO PLAY");
+  await host.locator(".draw-pile").click();
+  await expect(host.locator(".player-hand button")).toHaveCount(8, { timeout: 10_000 });
+  // The computer may already have played by the time the friend's phone polls.
+  await expect(friend.getByTestId("turn-status")).toHaveText(/^(MARLEY TO PLAY|YOUR MOVE)$/, { timeout: 10_000 });
 
   // A reaction from the friend appears on the host's phone.
   await friend.getByRole("button", { name: "Send a reaction" }).click();

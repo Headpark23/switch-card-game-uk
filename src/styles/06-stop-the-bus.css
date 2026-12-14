@@ -1,6 +1,8 @@
 /* ── Stop the Bus table (Task 6). Builds on the Switch table: felt, seats, red active-seat glow, your seat. ── */
 .bus-table .seat-row.many{grid-template-columns:repeat(4,minmax(0,1fr))}
 .bus-table .bus-seat{min-width:0}
+.bus-table .seat-row.many .bus-seat .seat-name{flex-direction:column;gap:1px;white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+.bus-table .seat-row.many .bus-seat .dealer-pip{position:absolute;top:3px;right:3px}
 .bus-table .bus-seat .seat-fan{height:30px}
 .bus-table .bus-seat .seat-fan .playing-card{width:22px;margin-left:-13px}
 .bus-table .bus-seat .seat-fan .playing-card:first-child{margin-left:0}

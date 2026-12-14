@@ -389,6 +389,7 @@ test("changing game type stays changed after a reload", async ({ page }) => {
 });
 
 test("four leagues of six reach the playoffs without crashing", async ({ page }) => {
+  test.slow(); // Enter 24 names and score up to 120 places before the playoffs.
   await openScorekeeper(page);
   await page.getByRole("button", { name: "Group Play", exact: true }).click();
   for (let index = 0; index < 2; index += 1) await page.getByRole("button", { name: "More leagues" }).click();
