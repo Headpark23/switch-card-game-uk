@@ -1,3 +1,4 @@
+import { CARD_BACKS, ROOM_VIBES, roomPhoto } from '../switch/store/cardBack';
 import { fullDeck } from '../components/ui';
 
 /**
@@ -15,7 +16,8 @@ export function enableOffline() {
       await Promise.all([import('../screens/GuidedGame'), import('../screens/Scorekeeper')]);
       const seen = performance.getEntriesByType('resource').map((entry) => new URL(entry.name).pathname);
       const cards = [...fullDeck, 'back'].map((card) => `/images/cards/${card}.webp`);
-      const urls = [...new Set(['/', '/index.html', ...seen, ...cards])];
+      const rooms = ROOM_VIBES.flatMap(({ id }) => [roomPhoto(id), '/images/tables/' + id + '-thumb.webp']);
+      const urls = [...new Set(['/', '/index.html', ...seen, ...cards, ...CARD_BACKS.map(back => back.src), ...rooms])];
       (registration.active ?? navigator.serviceWorker.controller)?.postMessage({ type: 'precache', urls });
     } catch {
       // Offline support is an extra; the app works normally without it.

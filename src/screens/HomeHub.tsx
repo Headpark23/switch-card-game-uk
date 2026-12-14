@@ -13,7 +13,7 @@ import { getHistory } from '../switch/store/history';
 import { getProfiles, resolveHistoryPlayerId } from '../switch/store/profiles';
 import { powers } from '../services/content';
 import { Fan, MiniFan } from '../components/ui';
-import { ROOM_VIBES, saveRoomVibe, useRoomVibe } from '../switch/store/cardBack';
+import { roomPhoto, ROOM_VIBES, saveRoomVibe, useRoomVibe } from '../switch/store/cardBack';
 
 const FORMAT_NAMES: Record<string, string> = { 'head-to-head': 'One v One', domino: 'Dominoes', darts: 'Darts', league: 'Group Play', knockout: 'Last One Out', cup: 'Switch Cup' };
 const LEVEL_NAMES: Record<string, string> = { relaxed: 'Easy', standard: 'Medium', sharp: 'Hard' };
@@ -111,7 +111,7 @@ export default function HomeHub(props: Props) {
   const roomVibe = useRoomVibe();
 
   return <>
-    <section className={'home-hub v2' + (evening ? ' evening' : '')} aria-labelledby="home-greeting">
+    <section className={'home-hub v2' + (evening ? ' evening' : '')} aria-labelledby="home-greeting" style={{ background: `linear-gradient(105deg, #071911e8, #07191133 85%), url("${roomPhoto(roomVibe)}") center 18% / cover #10271e` }}>
       <div className="home-brand"><span className="home-mark"><Club weight="fill" />SWITCH</span><span className="home-tagline">Your game-night club</span></div>
       <h1 id="home-greeting">{greeting(new Date())}{me ? `, ${me.name}` : ''}.</h1>
       <p className="home-sub">{fresh ? 'Deal a game, keep score at the table, and watch your club grow.' : activeNight || activeTable ? 'Pick up where you left off, or start something new.' : 'What’s on the table tonight?'}</p>
@@ -128,8 +128,8 @@ export default function HomeHub(props: Props) {
         <button className="home-tile red" onClick={props.onAchievements}><TileIndex suit="♦" /><strong>Achievements</strong><small>Badges and passport</small></button>
       </div>
       <div className="home-vibes" role="group" aria-label="Tonight's room vibe">
-        <span className="home-vibes-label">Tonight’s vibe</span>
-        <div className="home-vibes-row">{ROOM_VIBES.map((entry) => <button key={entry.id} type="button" className={roomVibe === entry.id ? 'active' : ''} aria-pressed={roomVibe === entry.id} onClick={() => saveRoomVibe(entry.id)}><i style={{ background: entry.swatch }} aria-hidden="true" /><span>{entry.name}</span></button>)}</div>
+        <span className="home-vibes-label">Tonight’s vibe · {ROOM_VIBES.find(entry => entry.id === roomVibe)?.name}</span>
+        <div className="home-vibes-row">{ROOM_VIBES.map((entry) => <button key={entry.id} title={entry.name} type="button" className={roomVibe === entry.id ? 'active' : ''} aria-pressed={roomVibe === entry.id} onClick={() => saveRoomVibe(entry.id)}><i style={{ background: entry.swatch }} aria-hidden="true" /><span className="sr-only">{entry.name}</span></button>)}</div>
       </div>
     </section>
 

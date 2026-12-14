@@ -2128,67 +2128,19 @@ button.home-club-card:hover {
 }
 
 
-/* ==========================================================================
-   13. UPGRADE #9: IMMERSIVE LIVING ROOM VIBES
-       (Classic Mayfair, Family Night, Party Night, Festive Night, Vice Neon)
-   ========================================================================== */
-
-/* Home "Tonight's vibe" compact pill strip */
-.home-vibes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  margin-top: 14px;
+/* Photographic room selector */
+.home-hub.v2 :is(.home-mark, .home-tagline, h1, .home-sub, .home-vibes-label) {
+  color: #fffaf0;
+  text-shadow: 0 1px 5px #0009;
 }
-.home-vibes-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .8px;
-  text-transform: uppercase;
-  color: #6b5a35;
-}
-.home-vibes-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.home-vibes-row button {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 4px 11px 4px 6px;
-  border-radius: 999px;
-  border: 1px solid #d9cbb0;
-  background: rgba(255, 254, 251, .88);
-  color: var(--ink);
-  font-size: 12px;
-  font-weight: 600;
-  box-shadow: inset 0 1px 0 #fff, 0 2px 6px -4px rgba(10, 38, 28, .22);
-  transition: transform .14s, border-color .15s, background .15s, box-shadow .15s;
-}
-.home-vibes-row button i {
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1.5px solid rgba(236, 210, 139, .85);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, .35);
-  flex: none;
-}
-.home-vibes-row button:hover {
-  transform: translateY(-1px);
-  border-color: var(--brass);
-  background: #fffefb;
-  filter: none;
-}
-.home-vibes-row button.active {
-  background: linear-gradient(180deg, #115f43, #053527);
-  border-color: var(--brass-bright);
-  color: #f6e2ab;
-  box-shadow: inset 0 1px 0 rgba(255, 244, 212, .25), 0 5px 12px -6px rgba(4, 30, 22, .65);
-}
-
+.home-vibes { margin-top: 16px; }
+.home-vibes-label { font-size: 13px; font-weight: 700; }
+.home-vibes-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin-top:7px; max-width:850px; }
+.home-vibes-row button { position:relative; height:52px; padding:0; border:1px solid #fff9; border-radius:10px; background:#092e23; }
+.home-vibes-row button i { display:block; height:100%; border-radius:inherit; }
+.home-vibes-row button.active { outline:2px solid #ffda84; outline-offset:1px; }
+.home-vibes-row button span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(min-width:1000px) { .home-vibes-row { grid-template-columns:repeat(10,1fr); } }
 /* Room Vibe visual picker in Settings & Mid-Game Table Style modal */
 .vibe-picker {
   display: grid;
@@ -2233,90 +2185,6 @@ button.home-club-card:hover {
 .vibe-picker button:hover { transform: translateY(-2px); border-color: var(--brass); filter: none; }
 .style-sheet .vibe-picker { max-width: none; }
 
-/* ── VIBE 1: FAMILY NIGHT (Cozy golden kitchen lamp & oak hearth bokeh) ── */
-.switch-app[data-vibe='family']:has(.game-tutorial) .switch-scroll,
-.switch-app[data-vibe='family']:has(.game-tutorial) .mobile-scroll,
-.switch-app[data-vibe='family']:has(.game-tutorial) .mobile-scroll-content {
-  background:
-    radial-gradient(circle 120px at 14% 18%, rgba(255, 206, 118, .28) 0%, transparent 70%),
-    radial-gradient(circle 160px at 86% 24%, rgba(242, 166, 78, .24) 0%, transparent 72%),
-    radial-gradient(circle 90px at 26% 78%, rgba(255, 194, 102, .18) 0%, transparent 70%),
-    radial-gradient(circle 130px at 78% 82%, rgba(235, 148, 66, .2) 0%, transparent 72%),
-    radial-gradient(ellipse 95% 75% at 50% 20%, #5c3419 0%, #331a0b 54%, #1a0c05 100%) !important;
-}
-.switch-app[data-vibe='family']:not(:has(.game-tutorial)) .mobile-scroll-content {
-  background: linear-gradient(180deg, #f3e2c2 0, #f7efe0 360px);
-}
-
-/* ── VIBE 2: PARTY NIGHT (Real Nano Banana pub & festoon-light bokeh photo) ── */
-.switch-app[data-vibe='party']:has(.game-tutorial) .switch-scroll,
-.switch-app[data-vibe='party']:has(.game-tutorial) .mobile-scroll,
-.switch-app[data-vibe='party']:has(.game-tutorial) .mobile-scroll-content {
-  background:
-    linear-gradient(180deg, rgba(16, 8, 22, .42) 0%, rgba(12, 6, 18, .66) 55%, rgba(8, 4, 14, .82) 100%),
-    url('/images/vibes/party.webp') center center / cover no-repeat !important;
-}
-.switch-app[data-vibe='party']:not(:has(.game-tutorial)) .mobile-scroll-content {
-  background:
-    linear-gradient(180deg, rgba(244, 239, 226, .76) 0%, rgba(244, 239, 226, .95) 360px, #f4efe2 100%),
-    url('/images/vibes/party.webp') center top / cover no-repeat;
-}
-
-/* ── VIBE 3: FESTIVE NIGHT (Christmas fireplace glow, pine garland & twinkling gold snow) ── */
-@keyframes festive-twinkle {
-  0%, 100% { opacity: .82; }
-  50% { opacity: 1; }
-}
-.switch-app[data-vibe='festive']:has(.game-tutorial) .switch-scroll,
-.switch-app[data-vibe='festive']:has(.game-tutorial) .mobile-scroll,
-.switch-app[data-vibe='festive']:has(.game-tutorial) .mobile-scroll-content {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='240' viewBox='0 0 320 240'%3E%3Cg fill='%23ffe6a3'%3E%3Ccircle cx='34' cy='28' r='2.4' opacity='.75'/%3E%3Ccircle cx='96' cy='62' r='1.8' opacity='.55'/%3E%3Ccircle cx='178' cy='24' r='2.8' opacity='.8'/%3E%3Ccircle cx='252' cy='48' r='2' opacity='.65'/%3E%3Ccircle cx='294' cy='18' r='2.4' opacity='.7'/%3E%3Ccircle cx='62' cy='138' r='1.6' opacity='.45'/%3E%3Ccircle cx='220' cy='124' r='2.2' opacity='.55'/%3E%3Ccircle cx='140' cy='186' r='1.8' opacity='.5'/%3E%3Ccircle cx='284' cy='198' r='2.2' opacity='.6'/%3E%3C/g%3E%3Cg fill='%23d94436' opacity='.32'%3E%3Ccircle cx='128' cy='38' r='5'/%3E%3Ccircle cx='268' cy='86' r='6'/%3E%3Ccircle cx='44' cy='190' r='5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 320px 240px repeat,
-    radial-gradient(ellipse 80% 45% at 50% 100%, rgba(212, 62, 42, .42) 0%, rgba(140, 28, 22, .16) 52%, transparent 78%),
-    radial-gradient(circle 140px at 16% 14%, rgba(255, 220, 128, .28) 0%, transparent 70%),
-    radial-gradient(circle 150px at 84% 16%, rgba(255, 210, 112, .26) 0%, transparent 70%),
-    radial-gradient(ellipse 95% 70% at 50% 24%, #10452e 0%, #072619 56%, #04140d 100%) !important;
-}
-.switch-app[data-vibe='festive']:not(:has(.game-tutorial)) .mobile-scroll-content {
-  background:
-    radial-gradient(circle 220px at 85% 6%, rgba(212, 62, 42, .14) 0%, transparent 70%),
-    radial-gradient(circle 240px at 15% 4%, rgba(236, 200, 110, .18) 0%, transparent 70%),
-    linear-gradient(180deg, #efe4cc 0, #f4efe2 360px);
-}
-
-/* ── VIBE 4: VICE NEON (GTA 6 Miami Sunset Skyline, Palms & Magenta/Cyan Glow) ── */
-.switch-app[data-vibe='vice']:has(.game-tutorial) .switch-scroll,
-.switch-app[data-vibe='vice']:has(.game-tutorial) .mobile-scroll,
-.switch-app[data-vibe='vice']:has(.game-tutorial) .mobile-scroll-content {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 680' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sun' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffd36e' stop-opacity='.55'/%3E%3Cstop offset='.55' stop-color='%23ff5e8e' stop-opacity='.42'/%3E%3Cstop offset='1' stop-color='%23a629ff' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='600' cy='250' r='165' fill='url(%23sun)'/%3E%3Cg fill='%230c061c' opacity='.72'%3E%3Cpath d='M0 680V440l45-20v260zm60 0V390l55-15v305zm85 0V455l40 10v215zm900 0V410l50-22v292zm65 0V445l45-10v245zm60 0V380l30-12v312z'/%3E%3Cpath d='M85 680c12-120 35-215 74-285-24 12-52 8-75-6 30-16 62-14 88-2-18-24-36-46-66-54 34-8 66 8 86 30-8-34-2-64 16-88 8 30 6 62-4 88 26-22 58-28 90-20-26 14-48 28-64 48 32-8 66-2 92 18-32 4-62 0-86-12-30 74-52 170-60 283z'/%3E%3Cpath d='M1115 680c-12-120-35-215-74-285 24 12 52 8 75-6-30-16-62-14-88-2 18-24 36-46 66-54-34-8-66 8-86 30 8-34 2-64-16-88-8 30-6 62 4 88-26-22-58-28-90-20 26 14 48 28 64 48-32-8-66-2-92 18 32 4 62 0 86-12 30 74 52 170 60 283z'/%3E%3C/g%3E%3C/svg%3E") center bottom / cover no-repeat,
-    radial-gradient(ellipse 85% 55% at 15% 18%, rgba(255, 62, 165, .42) 0%, transparent 64%),
-    radial-gradient(ellipse 85% 55% at 88% 22%, rgba(24, 224, 255, .36) 0%, transparent 64%),
-    radial-gradient(ellipse 90% 60% at 50% 88%, rgba(255, 118, 66, .28) 0%, transparent 72%),
-    linear-gradient(180deg, #1b0b38 0%, #38104f 38%, #1f0c36 74%, #0c061a 100%) !important;
-}
-.switch-app[data-vibe='vice'] .table-game .game-table,
-.switch-app[data-vibe='vice'] .bus-table .game-table {
-  outline-color: rgba(255, 112, 206, .72);
-  box-shadow:
-    inset 0 0 0 1.5px rgba(24, 224, 255, .48),
-    inset 0 0 0 6px rgba(12, 6, 28, .86),
-    inset 0 18px 42px rgba(4, 2, 14, .72),
-    0 0 38px -10px rgba(255, 62, 165, .48),
-    0 24px 48px -18px rgba(0, 0, 0, .82);
-}
-.switch-app[data-vibe='vice']:not(:has(.game-tutorial)) .mobile-scroll-content {
-  background:
-    radial-gradient(circle 320px at 90% 4%, rgba(255, 79, 176, .22) 0%, transparent 65%),
-    radial-gradient(circle 300px at 12% 8%, rgba(24, 224, 255, .16) 0%, transparent 65%),
-    linear-gradient(180deg, #f3e4ef 0, #f4efe2 380px);
-}
-
-
-/* ==========================================================================
-   14. UPGRADE #10: 1980s CINEMA FULL-BLEED ROOM BACKDROP STAGE & LIGHT SPILL
-   ========================================================================== */
-
 .room-backdrop {
   position: absolute;
   inset: 0;
@@ -2346,47 +2214,10 @@ button.home-club-card:hover {
   opacity: .85;
 }
 .vibe-picker button .vibe-swatch { width: 100%; height: 54px; }
-.home-vibes-row { max-height: 80px; overflow-y: auto; padding: 2px; }
-.room-backdrop .vibe-scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.room-backdrop .vibe-party-layer {
-  position: absolute;
-  inset: 0;
-}
-.room-backdrop .vibe-party-photo {
-  position: absolute;
-  inset: -12px;
-  background:
-    linear-gradient(180deg, rgba(22, 8, 28, .36) 0%, rgba(16, 6, 22, .62) 56%, rgba(10, 4, 16, .84) 100%),
-    url('/images/vibes/party.webp') center center / cover no-repeat;
-}
-.room-backdrop .vibe-party-flare {
-  position: absolute;
-  left: 6%;
-  right: 6%;
-  top: 22%;
-  height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent 0%, rgba(255, 86, 154, .42) 28%, rgba(255, 228, 168, .72) 50%, rgba(44, 214, 232, .38) 72%, transparent 100%);
-  filter: blur(2px);
-}
-.room-backdrop .vibe-film-grain {
-  position: absolute;
-  inset: 0;
-  background-image: var(--baize-grain);
-  opacity: .55;
-  mix-blend-mode: overlay;
-}
-
 /* Make the table scroll container transparent so the 80s cinema stage shines behind the card table */
-.switch-app:not([data-vibe='classic']):has(.room-backdrop) .switch-scroll,
-.switch-app:not([data-vibe='classic']):has(.room-backdrop) .mobile-scroll,
-.switch-app:not([data-vibe='classic']):has(.room-backdrop) .mobile-scroll-content {
+.switch-app:has(.room-backdrop) .switch-scroll,
+.switch-app:has(.room-backdrop) .mobile-scroll,
+.switch-app:has(.room-backdrop) .mobile-scroll-content {
   background: transparent !important;
   position: relative;
   z-index: 2;
@@ -2396,62 +2227,5 @@ button.home-club-card:hover {
 @media (min-width: 640px) {
   .device-screen-native .switch-app .room-backdrop {
     left: var(--side, 96px);
-  }
-}
-
-/* Gentle 80s cinema ambient motion */
-@keyframes vibe-breathe {
-  0%, 100% { opacity: .78; }
-  50% { opacity: 1; }
-}
-@keyframes vibe-drift {
-  0% { transform: translateY(-14px); opacity: .45; }
-  50% { opacity: .82; }
-  100% { transform: translateY(22px); opacity: .35; }
-}
-.room-backdrop .vibe-pulse {
-  animation: vibe-breathe 4.4s ease-in-out infinite;
-}
-.room-backdrop .vibe-twinkle {
-  animation: vibe-breathe 3.2s ease-in-out infinite;
-}
-.room-backdrop .vibe-snow {
-  animation: vibe-drift 9s ease-in-out infinite alternate;
-}
-
-/* Ambient color spill onto the foreground table rim for each 80s cinema vibe */
-.switch-app[data-vibe='family'] .table-game .game-table,
-.switch-app[data-vibe='family'] .bus-table .game-table {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 224, 156, .52),
-    inset 0 0 0 6px rgba(28, 14, 6, .84),
-    inset 0 18px 42px rgba(10, 5, 2, .68),
-    0 0 42px -12px rgba(242, 168, 78, .38),
-    0 24px 48px -18px rgba(0, 0, 0, .82);
-}
-.switch-app[data-vibe='festive'] .table-game .game-table,
-.switch-app[data-vibe='festive'] .bus-table .game-table {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 218, 128, .55),
-    inset 0 0 0 6px rgba(6, 28, 18, .86),
-    inset 0 18px 42px rgba(2, 12, 7, .7),
-    0 0 44px -12px rgba(235, 86, 56, .42),
-    0 24px 48px -18px rgba(0, 0, 0, .82);
-}
-.switch-app[data-vibe='party'] .table-game .game-table,
-.switch-app[data-vibe='party'] .bus-table .game-table {
-  box-shadow:
-    inset 0 0 0 1.5px rgba(255, 214, 140, .55),
-    inset 0 0 0 6px rgba(16, 8, 22, .86),
-    inset 0 18px 42px rgba(6, 3, 12, .7),
-    0 0 44px -10px rgba(255, 162, 72, .38),
-    0 24px 48px -18px rgba(0, 0, 0, .84);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .room-backdrop .vibe-pulse,
-  .room-backdrop .vibe-twinkle,
-  .room-backdrop .vibe-snow {
-    animation: none;
   }
 }

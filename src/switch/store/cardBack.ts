@@ -94,22 +94,21 @@ const photos = [
   ['10-side-b', 'Side B'],
 ] as const;
 
-export type RoomVibeId = 'classic' | 'family' | 'party' | 'festive' | 'vice' | typeof photos[number][0];
+export type RoomVibeId = typeof photos[number][0];
 
-export function roomPhoto(vibe: RoomVibeId) {
-  return photos.some(([id]) => id === vibe) ? `/images/tables/${vibe}.webp` : undefined;
-}
+export const roomPhoto = (id: RoomVibeId) => '/images/tables/' + id + '.webp';
 
-export const ROOM_VIBES: readonly { id: RoomVibeId; name: string; swatch: string }[] = [
-  { id: 'classic', name: 'Mayfair Club', swatch: 'radial-gradient(circle at 35% 30%, #1a7250, #041c13)' },
-  { id: 'family', name: 'Family Night', swatch: 'radial-gradient(circle at 35% 30%, #e09f46, #592e14)' },
-  { id: 'party', name: 'Party Night', swatch: 'radial-gradient(circle at 35% 30%, #f05d6c, #2d1445)' },
-  { id: 'festive', name: 'Festive Night', swatch: 'radial-gradient(circle at 35% 30%, #d43c32, #0d3a24)' },
-  { id: 'vice', name: 'Vice Neon', swatch: 'linear-gradient(140deg, #ff4fb0 0%, #ff8a4c 46%, #18e0ff 100%)' },
-  ...photos.map(([id, name]) => ({
-    id, name, swatch: `url("/images/tables/${id}-thumb.webp") center top / cover`,
-  })),
-];
+export const ROOM_VIBES = photos.map(([id, name]) => ({
+  id, name, swatch: 'url("/images/tables/' + id + '-thumb.webp") center top / cover',
+}));
+
+const legacyRooms = new Map<string, RoomVibeId>([
+  ['classic', '07-last-orders'],
+  ['family', '09-summer-holiday'],
+  ['party', '06-saturday-skate'],
+  ['festive', '01-boxing-day'],
+  ['vice', '04-check-in-at-sunset'],
+]);
 
 const VIBE_KEY = 'switchRoomVibe';
 const VIBE_EVENT = 'switch-room-vibe-change';
@@ -117,22 +116,22 @@ const VIBE_EVENT = 'switch-room-vibe-change';
 export function readRoomVibe(): RoomVibeId {
   try {
     const raw = window.localStorage.getItem(VIBE_KEY);
-    if (raw && ROOM_VIBES.some((entry) => entry.id === raw)) return raw as RoomVibeId;
+    if (raw) return ROOM_VIBES.find(entry => entry.id === raw)?.id ?? legacyRooms.get(raw) ?? photos[0][0];
   } catch { /* private mode */ }
-  return 'classic';
+  return photos[0][0];
 }
 
 export function saveRoomVibe(id: RoomVibeId): void {
   try {
     window.localStorage.setItem(VIBE_KEY, id);
-    window.dispatchEvent(new CustomEvent(VIBE_EVENT, { detail: id }));
-  } catch { /* ignore */ }
+  } catch { /* Still apply the choice for this session. */ }
+  window.dispatchEvent(new CustomEvent(VIBE_EVENT, { detail: id }));
 }
 
 export function useRoomVibe(): RoomVibeId {
   const [vibe, setVibe] = useState<RoomVibeId>(() => readRoomVibe());
   useEffect(() => {
-    const onChange = () => setVibe(readRoomVibe());
+    const onChange = (event: Event) => setVibe((event as CustomEvent<RoomVibeId>).detail);
     window.addEventListener(VIBE_EVENT, onChange);
     return () => window.removeEventListener(VIBE_EVENT, onChange);
   }, []);
