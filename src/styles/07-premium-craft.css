@@ -2324,6 +2324,19 @@ button.home-club-card:hover {
   overflow: hidden;
   pointer-events: none;
 }
+.tutorial-page .game-tutorial:not(.table-game) .turn-banner {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+.tutorial-page .game-tutorial:not(.table-game) .turn-banner > span:nth-child(2) {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.2;
+}
+.tutorial-page .game-tutorial:has(.miss-turn-action) .game-table {
+  min-height: 142px;
+  padding-block: 5px;
+}
 .room-photo { background: #13271f; }
 .room-photo img {
   width: 100%;
